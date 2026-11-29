@@ -23,6 +23,18 @@ class AppointmentService {
   getInitialStatus() {
     return axios.get(BASE_URL + '/initialStatus');
   }
+  //estados que puede escoger el encargado
+  getStatuses() {
+    return axios.get(BASE_URL + '/statuses');
+  }
+  //cambiar el estado de la reserva
+  updateStatus(Appointment) {
+    return axios({
+      method: 'put',
+      url: BASE_URL,
+      data: JSON.stringify(Appointment),
+    });
+  }
   //crear reserva con respuestas y proforma
   createAppointment(Appointment) {
     return axios.post(BASE_URL, JSON.stringify(Appointment));
