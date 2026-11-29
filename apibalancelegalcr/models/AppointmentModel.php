@@ -11,8 +11,8 @@ class AppointmentModel
     {
         try {
             //client_id y starts_at los ocupa react para los filtros
-            $vSql = "SELECT a.id, a.starts_at, a.client_id,
-                            DATE_FORMAT(a.starts_at, '%d/%m/%Y') AS appointment_date,
+            $vSql = "SELECT a.id, a.starts_at, a.client_id, a.status_id,
+                            DATE_FORMAT(a.starts_at, '" . Lang::sqlDate() . "') AS appointment_date,
                             CONCAT(DATE_FORMAT(a.starts_at, '%H:%i'), ' - ', DATE_FORMAT(a.ends_at, '%H:%i')) AS time_range,
                             CONCAT(c.first_name, ' ', c.last_name) AS client,
                             s.name AS service,
@@ -37,9 +37,9 @@ class AppointmentModel
     {
         try {
             $answerM = new AppointmentAnswerModel();
-            $vSql = "SELECT a.id,
-                            DATE_FORMAT(a.created_at, '%d/%m/%Y %H:%i') AS created_date,
-                            DATE_FORMAT(a.starts_at, '%d/%m/%Y') AS appointment_date,
+            $vSql = "SELECT a.id, a.status_id,
+                            DATE_FORMAT(a.created_at, '" . Lang::sqlDate() . " %H:%i') AS created_date,
+                            DATE_FORMAT(a.starts_at, '" . Lang::sqlDate() . "') AS appointment_date,
                             CONCAT(DATE_FORMAT(a.starts_at, '%H:%i'), ' - ', DATE_FORMAT(a.ends_at, '%H:%i')) AS time_range,
                             b.name AS branch,
                             s.name AS service,
@@ -47,7 +47,8 @@ class AppointmentModel
                             CONCAT(c.first_name, ' ', c.last_name) AS client,
                             c.email AS client_email,
                             st.name AS status, st.color_hex AS status_color,
-                            a.cancellation_reason
+                            a.cancellation_reason,
+                            DATE_FORMAT(a.reminder_sent_at, '" . Lang::sqlDate() . " %H:%i') AS reminder_sent
                      FROM appointments a, branches b, services s, providers p, users c, appointment_statuses st
                      WHERE a.branch_id = b.id
                        AND a.service_id = s.id
@@ -153,6 +154,66 @@ class AppointmentModel
                 return $vResultado[0];
             }
             return $vResultado;
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //estados que el encargado puede escoger
+    public function statuses()
+    {
+        try {
+            //reprogramada queda para cuando se cambie la fecha
+            $vSql = "SELECT id, name, color_hex
+                     FROM appointment_statuses
+                     WHERE id IN (2, 4, 5, 6)
+                     ORDER BY id;";
+            $vResultado = $this->enlace->ExecuteSQL($vSql);
+            return $vResultado;
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //datos de la reserva para cambiarle el estado
+    public function getForStatus($id)
+    {
+        try {
+            //minutes_left son los minutos que faltan para la cita
+            $vSql = "SELECT a.id, a.status_id, a.branch_id, st.name AS status,
+                            TIMESTAMPDIFF(MINUTE, NOW(), a.starts_at) AS minutes_left
+                     FROM appointments a, appointment_statuses st
+                     WHERE a.status_id = st.id
+                       AND a.id = ?;";
+            $vResultado = $this->enlace->ExecuteSQL($vSql, [$id]);
+            if (!empty($vResultado)) {
+                return $vResultado[0];
+            }
+            return $vResultado;
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //cambiar el estado de la reserva
+    public function updateStatus($id, $idStatus, $reason)
+    {
+        try {
+            $invoiceM = new InvoiceModel();
+            if ($idStatus == 5) {
+                //cancelada guarda la fecha y el motivo
+                $sql = "UPDATE appointments
+                        SET status_id = 5, cancelled_at = NOW(), cancellation_reason = ?
+                        WHERE id = ? AND status_id NOT IN (4, 5, 6);";
+                $this->enlace->executeSQL_DML($sql, [$reason, $id]);
+            } else {
+                $sql = "UPDATE appointments
+                        SET status_id = ?
+                        WHERE id = ? AND status_id NOT IN (4, 5, 6);";
+                $this->enlace->executeSQL_DML($sql, [$idStatus, $id]);
+            }
+            //si no hubo servicio la proforma se anula
+            if ($idStatus == 5 || $idStatus == 6) {
+                $invoiceM->cancelProforma($id);
+            }
+            return $this->get($id);
         } catch (Exception $e) {
             handleException($e);
         }

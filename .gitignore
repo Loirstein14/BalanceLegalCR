@@ -26,3 +26,5 @@ dist-ssr
 # API PHP
 apibalancelegalcr/vendor/
 apibalancelegalcr/Log/
+# Correo y logs de la tarea programada
+apibalancelegalcr/mail.config.php

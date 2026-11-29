@@ -16,11 +16,14 @@ import Button from '@mui/material/Button';
 import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AppointmentService from '../../services/AppointmentService';
+import { useTranslation } from 'react-i18next';
+import { ChangeStatus } from './Form/ChangeStatus';
 
 //detalle de una reserva
 export function DetailAppointment() {
   const routeParams = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation('appointment');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -40,8 +43,15 @@ export function DetailAppointment() {
       });
   }, [routeParams.id]);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
+
+  //las respuestas Sí y No se guardan en español y se muestran en el idioma activo
+  const yesNo = (answer) => {
+    if (answer === 'Sí') return t('common:actions.yes');
+    if (answer === 'No') return t('common:actions.no');
+    return answer;
+  };
 
   //fila del detalle
   const field = (label, value) => (
@@ -59,37 +69,43 @@ export function DetailAppointment() {
         <Paper elevation={3} sx={{ p: { xs: 2, md: 4 } }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
             <Typography variant="h5" component="h1" color="secondary" sx={{ fontWeight: 'bold' }}>
-              Reserva #{data.id}
+              {t('detail.title', { id: data.id })}
             </Typography>
             {/* el color del estado viene de la BD */}
             <Chip
-              label={data.status}
+              label={t(`common:appointmentStatus.${data.status_id}`, { defaultValue: data.status })}
               sx={{ backgroundColor: data.status_color, color: 'common.white', fontWeight: 'bold' }}
             />
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Generada el {data.created_date}
+            {t('detail.created', { date: data.created_date })}
           </Typography>
           <Divider sx={{ mb: 2 }} />
 
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
-              {field('Fecha', data.appointment_date)}
-              {field('Hora', data.time_range)}
-              {field('Sucursal', data.branch)}
+              {field(t('fields.date'), data.appointment_date)}
+              {field(t('fields.time'), data.time_range)}
+              {field(t('fields.branch'), data.branch)}
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              {field('Servicio', data.service)}
-              {field('Abogado', data.provider)}
-              {field('Cliente', data.client)}
-              {field('Correo', data.client_email)}
+              {field(t('fields.service'), data.service)}
+              {field(t('fields.lawyer'), data.provider)}
+              {field(t('fields.client'), data.client)}
+              {field(t('fields.email'), data.client_email)}
+              {/* lo llena la tarea programada un día antes */}
+              {field(t('fields.reminder'), data.reminder_sent ? t('detail.reminderSent', { date: data.reminder_sent }) : t('detail.reminderPending'))}
             </Grid>
           </Grid>
-          {data.cancellation_reason && field('Motivo de cancelación', data.cancellation_reason)}
+          {data.cancellation_reason && field(t('fields.cancellationReason'), data.cancellation_reason)}
+
+          <Divider sx={{ my: 2 }} />
+          {/* al guardar se pinta la reserva con el estado nuevo */}
+          <ChangeStatus appointment={data} onChanged={setData} />
 
           <Divider sx={{ my: 2 }} />
           <Typography variant="h6" gutterBottom>
-            Preguntas de la reserva
+            {t('detail.questions')}
           </Typography>
           <List>
             {data.answers &&
@@ -98,7 +114,10 @@ export function DetailAppointment() {
                   <ListItemIcon sx={{ minWidth: 36, mt: 0.5 }}>
                     <QuestionAnswerIcon color="secondary" />
                   </ListItemIcon>
-                  <ListItemText primary={item.question} secondary={item.answer} />
+                  <ListItemText
+                    primary={t(`questions.${item.question_id}`, { defaultValue: item.question })}
+                    secondary={yesNo(item.answer)}
+                  />
                 </ListItem>
               ))}
           </List>
@@ -111,7 +130,7 @@ export function DetailAppointment() {
           startIcon={<ArrowBackIcon />}
           onClick={() => navigate(-1)}
         >
-          Regresar
+          {t('common:actions.back')}
         </Button>
       </Box>
     </Container>
