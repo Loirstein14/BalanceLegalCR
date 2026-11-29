@@ -1,0 +1,44 @@
+{
+  "fields": {
+    "branch": "Sucursal",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Correo",
+    "description": "Descripción",
+    "address": "Dirección",
+    "managers": "Encargados"
+  },
+  "detail": {
+    "managers": "Encargados ({{count}})",
+    "noManagers": "Esta sucursal todavía no tiene encargados asignados."
+  },
+  "table": {
+    "title": "Mantenimiento de Sucursales",
+    "new": "Nueva sucursal"
+  },
+  "form": {
+    "createTitle": "Crear Sucursal",
+    "updateTitle": "Actualizar Sucursal",
+    "noManagers": "No hay encargados disponibles",
+    "managersHelp": "Puede escoger uno o varios encargados"
+  },
+  "validation": {
+    "nameRequired": "El nombre es requerido",
+    "nameMin": "El nombre debe tener al menos 3 caracteres",
+    "nameMax": "El nombre puede tener máximo 100 caracteres",
+    "descriptionRequired": "La descripción es requerida",
+    "descriptionMin": "La descripción debe tener al menos 10 caracteres",
+    "addressRequired": "La dirección es requerida",
+    "addressMin": "La dirección debe tener al menos 10 caracteres",
+    "phoneRequired": "El teléfono es requerido",
+    "phoneFormat": "El teléfono debe tener el formato 2222-3333",
+    "emailRequired": "El correo es requerido",
+    "emailInvalid": "El correo no es válido"
+  },
+  "messages": {
+    "created": "Sucursal creada #{{id}} - {{name}}",
+    "updated": "Sucursal actualizada #{{id}} - {{name}}",
+    "createError": "No se pudo crear la sucursal",
+    "updateError": "No se pudo actualizar la sucursal"
+  }
+}

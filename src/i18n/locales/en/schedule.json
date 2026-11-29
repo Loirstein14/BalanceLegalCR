@@ -1,0 +1,23 @@
+{
+  "table": {
+    "title": "Schedule Maintenance",
+    "new": "New schedule",
+    "empty": "No schedules registered"
+  },
+  "detail": {
+    "title": "Opening hours"
+  },
+  "form": {
+    "createTitle": "Create Schedules by Date Range",
+    "updateTitle": "Update Schedule",
+    "preview_one": "{{count}} schedule will be created:",
+    "preview_other": "{{count}} schedules will be created:"
+  },
+  "messages": {
+    "createdOne": "Schedule created - {{branch}} {{date}} from {{start}} to {{end}}",
+    "createdMany": "{{count}} schedules created - {{branch}} from {{from}} to {{to}}, {{start}} to {{end}}",
+    "updated": "Schedule updated #{{id}} - {{branch}} {{date}} from {{start}} to {{end}}",
+    "createError": "Could not create the schedule",
+    "updateError": "Could not update the schedule"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "logoAlt": "Logo Balance Legal CR",
+  "nav": {
+    "home": "Inicio",
+    "products": "Productos",
+    "services": "Servicios",
+    "invoices": "Facturas",
+    "appointments": "Reservas",
+    "maintenance": "Mantenimientos",
+    "branches": "Sucursales",
+    "schedules": "Horarios",
+    "blocks": "Bloqueos"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "footer": {
+    "university": "Universidad Técnica Nacional"
+  },
+  "notFound": {
+    "alt": "Error 404",
+    "title": "Recurso no encontrado",
+    "text": "La página que está buscando podría haber sido eliminada, cambió su nombre o no está disponible temporalmente"
+  },
+  "loading": "Cargando...",
+  "error": "Error: {{message}}",
+  "actions": {
+    "back": "Regresar",
+    "edit": "Modificar",
+    "viewDetail": "Ver detalle",
+    "detail": "Detalle",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "clear": "Limpiar",
+    "delete": "Eliminar",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "table": {
+    "sortDesc": "orden descendente",
+    "sortAsc": "orden ascendente",
+    "actions": "Acciones",
+    "rowsPerPage": "Filas por página",
+    "displayedRows": "{{from}}-{{to}} de {{count}}",
+    "dense": "Compactar filas"
+  },
+  "validation": {
+    "number": "Solo acepta números",
+    "integer": "Solo acepta números enteros",
+    "notNegative": "No puede ser negativo"
+  },
+  "hours_one": "{{count}} hora",
+  "hours_other": "{{count}} horas",
+  "weekdaysShort": {
+    "1": "Lun",
+    "2": "Mar",
+    "3": "Mié",
+    "4": "Jue",
+    "5": "Vie",
+    "6": "Sáb",
+    "7": "Dom"
+  },
+  "range": {
+    "branch": "Sucursal",
+    "all": "Todas",
+    "date": "Fecha",
+    "from": "Desde",
+    "to": "Hasta",
+    "startTime": "Hora inicial",
+    "endTime": "Hora final",
+    "startHour": "Hora inicio",
+    "endHour": "Hora fin",
+    "weekdays": "Días de la semana",
+    "timeRange": "De {{start}} a {{end}}",
+    "shortDate": "EEE dd/MM",
+    "noDates": "Ninguna fecha del rango cae en los días marcados",
+    "branchSelect": "Seleccione una sucursal",
+    "branchRequired": "La sucursal es requerida",
+    "startDateRequired": "La fecha inicial es requerida",
+    "startDatePast": "La fecha inicial no puede ser anterior a hoy",
+    "endDateRequired": "La fecha final es requerida",
+    "endDateAfter": "La fecha final debe ser igual o posterior a la inicial",
+    "max3Months": "El rango puede ser de máximo 3 meses",
+    "weekdaysMin": "Seleccione al menos un día de la semana",
+    "startTimeRequired": "La hora inicial es requerida",
+    "endTimeRequired": "La hora final es requerida",
+    "endTimeAfter": "La hora final debe ser mayor a la hora inicial",
+    "dateRequired": "La fecha es requerida",
+    "datePast": "La fecha no puede ser anterior a hoy"
+  },
+  "dateFormat": "dd/MM/yyyy",
+  "appointmentStatus": {
+    "1": "Pendiente",
+    "2": "Confirmada",
+    "3": "Reprogramada",
+    "4": "Completada",
+    "5": "Cancelada",
+    "6": "No asistió"
+  },
+  "invoiceStatus": {
+    "1": "Proforma",
+    "2": "Facturado",
+    "3": "Anulada"
+  }
+}

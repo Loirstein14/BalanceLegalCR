@@ -1,0 +1,17 @@
+{
+  "intro": "Servicios legales y notariales con atención personalizada. Reserve su cita con el abogado de su preferencia y consulte nuestros productos.",
+  "sections": {
+    "products": {
+      "title": "Productos",
+      "text": "Certificaciones, copias certificadas y libros legales."
+    },
+    "invoices": {
+      "title": "Facturas",
+      "text": "Historial de facturas con su detalle y totales."
+    },
+    "appointments": {
+      "title": "Reservas",
+      "text": "Citas de la sucursal con su estado y detalle."
+    }
+  }
+}

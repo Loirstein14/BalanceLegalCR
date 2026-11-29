@@ -1,0 +1,70 @@
+{
+  "fields": {
+    "client": "Cliente",
+    "service": "Servicio",
+    "status": "Estado",
+    "date": "Fecha",
+    "time": "Hora",
+    "dateTime": "Fecha y hora",
+    "branch": "Sucursal",
+    "manager": "Encargado",
+    "lawyer": "Abogado",
+    "email": "Correo",
+    "reminder": "Recordatorio",
+    "cancellationReason": "Motivo de cancelación",
+    "createdDate": "Fecha de registro",
+    "appointmentDate": "Fecha de la cita"
+  },
+  "questions": {
+    "1": "Describa brevemente el motivo de su consulta",
+    "2": "¿Ha recibido asesoría legal previa sobre este caso?",
+    "3": "¿Tiene alguna fecha límite o audiencia próxima?",
+    "4": "¿Cuántas personas están involucradas en el caso?"
+  },
+  "list": {
+    "title": "Historial de Reservas · {{branch}}",
+    "allClients": "Todos",
+    "new": "Nueva reserva",
+    "empty": "No hay reservas con esos filtros"
+  },
+  "detail": {
+    "title": "Reserva #{{id}}",
+    "created": "Generada el {{date}}",
+    "reminderSent": "Enviado el {{date}}",
+    "reminderPending": "Pendiente",
+    "questions": "Preguntas de la reserva"
+  },
+  "form": {
+    "title": "Registrar Reserva",
+    "status": "Estado: {{status}}",
+    "hoursHelp": "Escoja el servicio y la fecha para ver las horas disponibles",
+    "questions": "Preguntas del caso"
+  },
+  "status": {
+    "title": "Cambiar estado",
+    "new": "Nuevo estado",
+    "rules": "Se cancela hasta 1 hora antes y se marca Completada o No asistió cuando la cita ya empezó",
+    "final": "Esta reserva ya está {{status}} y no se puede cambiar de estado",
+    "changed": "La reserva #{{id}} quedó {{status}}",
+    "error": "No se pudo cambiar el estado"
+  },
+  "validation": {
+    "clientSelect": "Seleccione un cliente",
+    "clientRequired": "El cliente es requerido",
+    "serviceSelect": "Seleccione un servicio",
+    "serviceRequired": "El servicio es requerido",
+    "timeRequired": "Seleccione la hora",
+    "answerRequired": "Esta pregunta es obligatoria",
+    "answerNumber": "Digite solo números enteros",
+    "statusSelect": "Seleccione un estado",
+    "statusRequired": "El estado es requerido",
+    "reasonRequired": "Escriba el motivo de la cancelación",
+    "reasonMin": "Mínimo 5 caracteres",
+    "reasonMax": "Máximo 255 caracteres"
+  },
+  "messages": {
+    "created": "Reserva #{{id}} registrada para {{client}} el {{date}} de {{time}}. Se generó la proforma #{{invoice}}",
+    "createError": "No se pudo registrar la reserva",
+    "hoursError": "No se pudieron cargar las horas"
+  }
+}

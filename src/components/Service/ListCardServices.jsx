@@ -14,6 +14,8 @@ import GavelIcon from '@mui/icons-material/Gavel';
 import { Info } from '@mui/icons-material';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 
 ListCardServices.propTypes = {
   data: PropTypes.array,
@@ -21,6 +23,7 @@ ListCardServices.propTypes = {
 
 //servicios en tarjetas
 export function ListCardServices({ data }) {
+  const { t } = useTranslation('service');
   //url de las imágenes que están en el API
   const BASE_URL = import.meta.env.VITE_BASE_URL + 'uploads';
 
@@ -36,7 +39,7 @@ export function ListCardServices({ data }) {
                   color: (theme) => theme.palette.common.white,
                 }}
                 title={item.name}
-                subheader={item.modality_name}
+                subheader={t(`modalities.${item.modality}`, { defaultValue: item.modality_name })}
                 slotProps={{ subheader: { sx: { color: 'grey.300' } } }}
               />
               {/* si no tiene imagen va el mazo igual que en el detalle */}
@@ -60,17 +63,17 @@ export function ListCardServices({ data }) {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary' }}>
                   <AccessTimeIcon fontSize="small" />
                   <Typography variant="body2">
-                    {item.duration_minutes / 60} {item.duration_minutes === 60 ? 'hora' : 'horas'}
+                    {t('common:hours', { count: item.duration_minutes / 60 })}
                   </Typography>
                 </Box>
-                <Typography variant="h6">₡{Number(item.price).toLocaleString('es-CR')}</Typography>
+                <Typography variant="h6">{money(item.price)}</Typography>
               </CardContent>
               <CardActions disableSpacing>
-                <Tooltip title="Ver detalle">
+                <Tooltip title={t('common:actions.viewDetail')}>
                   <IconButton
                     component={Link}
                     to={`/service/${item.id}`}
-                    aria-label="Detalle"
+                    aria-label={t('common:actions.detail')}
                     sx={{ ml: 'auto' }}
                   >
                     <Info />

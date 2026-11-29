@@ -3,16 +3,17 @@
 class BlockModel
 {
     public $enlace;
+    private $campos;
     public function __construct()
     {
         $this->enlace = new MySqlConnect(); //Conectarse a la BD
+        //horas sin segundos y fecha en el formato del idioma
+        $this->campos = "k.id, k.branch_id, b.name AS branch, k.block_date,
+                           DATE_FORMAT(k.block_date, '" . Lang::sqlDate() . "') AS date_text,
+                           TIME_FORMAT(k.start_time, '%H:%i') AS start_time,
+                           TIME_FORMAT(k.end_time, '%H:%i') AS end_time,
+                           k.reason, CONCAT(u.first_name, ' ', u.last_name) AS created_by";
     }
-    //horas sin segundos y fecha en dd/mm/aaaa
-    private $campos = "k.id, k.branch_id, b.name AS branch, k.block_date,
-                       DATE_FORMAT(k.block_date, '%d/%m/%Y') AS date_text,
-                       TIME_FORMAT(k.start_time, '%H:%i') AS start_time,
-                       TIME_FORMAT(k.end_time, '%H:%i') AS end_time,
-                       k.reason, CONCAT(u.first_name, ' ', u.last_name) AS created_by";
     public function all()
     {
         try {

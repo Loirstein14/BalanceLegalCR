@@ -4,8 +4,10 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Grid from "@mui/material/Grid";
 import error from '../../assets/error.jpg';
+import { useTranslation } from 'react-i18next';
 
 export function PageNotFound() {
+  const { t } = useTranslation();
   return (
     <Container component="main" sx={{ mt: 8, mb: 2 }}>
       <Grid container spacing={2}>
@@ -17,7 +19,7 @@ export function PageNotFound() {
               maxWidth: '100%',
               height: 'auto',
             }}
-            alt="404 Error"
+            alt={t('notFound.alt')}
             src={error}
           />
         </Grid>
@@ -29,15 +31,14 @@ export function PageNotFound() {
             color="text.primary"
             gutterBottom
           >
-            Recurso no encontrado
+            {t('notFound.title')}
           </Typography>
           <Typography
             variant="h5"
             align="center"
             color="text.secondary"
           >
-            La página que está buscando podría haber sido eliminada, cambio su
-            nombre o no está disponible temporalmente
+            {t('notFound.text')}
           </Typography>
         </Grid>
       </Grid>

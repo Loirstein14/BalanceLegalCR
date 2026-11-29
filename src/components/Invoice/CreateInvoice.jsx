@@ -26,6 +26,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import InvoiceService from '../../services/InvoiceService';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 import UserService from '../../services/UserService';
 import ServiceService from '../../services/ServiceService';
 import ProductService from '../../services/ProductService';
@@ -49,42 +51,40 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
   },
 }));
 
-//formato de plata en colones
-const money = (value) =>
-  '₡' + Number(value).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 //redondear a 2 decimales igual que la BD y el API
 const round2 = (value) => Math.round(value * 100) / 100;
 
 //registrar factura y también facturar proforma
 export function CreateInvoice() {
   const navigate = useNavigate();
+  const { t } = useTranslation('invoice');
   //si la ruta trae id es que se está facturando esa proforma
   const routeParams = useParams();
   const id = routeParams.id || null;
   const isProforma = id !== null;
   //fecha de hoy dd/mm/aaaa
-  const todayText = format(new Date(), 'dd/MM/yyyy');
+  const todayText = format(new Date(), t('common:dateFormat'));
 
   //validaciones
   const invoiceSchema = yup.object({
-    client_id: yup.number().typeError('Seleccione un cliente').required('El cliente es requerido'),
+    client_id: yup.number().typeError(t('validation.clientSelect')).required(t('validation.clientRequired')),
     items: yup
       .array()
       .of(
         yup.object({
-          item: yup.string().required('Seleccione un producto o servicio'),
+          item: yup.string().required(t('validation.itemRequired')),
           quantity: yup
             .number()
-            .typeError('Solo números')
-            .required('La cantidad es requerida')
-            .integer('Solo números enteros')
-            .min(1, 'Mínimo 1')
-            .max(999, 'Máximo 999'),
+            .typeError(t('common:validation.number'))
+            .required(t('validation.quantityRequired'))
+            .integer(t('common:validation.integer'))
+            .min(1, t('validation.quantityMin'))
+            .max(999, t('validation.quantityMax')),
         }),
       )
-      .min(1, 'Agregue al menos un producto o servicio')
+      .min(1, t('validation.itemsMin'))
       //que no se repita el mismo producto o servicio en dos líneas
-      .test('sin-repetidos', 'Hay un producto o servicio repetido', (items) => {
+      .test('sin-repetidos', t('validation.itemsRepeated'), (items) => {
         const keys = items.map((line) => line.item).filter((key) => key !== '');
         return new Set(keys).size === keys.length;
       }),
@@ -237,11 +237,12 @@ export function CreateInvoice() {
         .then((response) => {
           if (response.data != null) {
             //mensaje según lo que se hizo
-            let mensaje = `Factura ${response.data.number} registrada a ${response.data.client_name} por ${money(response.data.total)}`;
+            const total = money(response.data.total);
+            let mensaje = t('messages.created', { number: response.data.number, client: response.data.client_name, total });
             if (asProforma) {
-              mensaje = `${response.data.number} guardada a ${response.data.client_name} por ${money(response.data.total)}`;
+              mensaje = t('messages.proformaSaved', { number: response.data.number, client: response.data.client_name, total });
             } else if (isProforma) {
-              mensaje = `Proforma #${id} facturada como ${response.data.number} por ${money(response.data.total)}`;
+              mensaje = t('messages.proformaIssued', { id, number: response.data.number, total });
             }
             toast.success(
               mensaje,
@@ -258,7 +259,7 @@ export function CreateInvoice() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo registrar la factura',
+              : t('messages.createError'),
             { duration: 6000 },
           );
         });
@@ -267,7 +268,7 @@ export function CreateInvoice() {
     }
   };
 
-  if (error) return <p>Error: {error.message}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
     <>
       {/* con enter se guarda como proforma para no facturar por error */}
@@ -275,30 +276,30 @@ export function CreateInvoice() {
         <Grid container spacing={1}>
           <Grid size={12}>
             <Typography variant="h5" gutterBottom>
-              {isProforma ? `Proforma #${id}` : 'Registrar Factura'}
+              {isProforma ? t('form.proformaTitle', { id }) : t('form.title')}
             </Typography>
             {proforma && proforma.appointment_id && (
               <Typography variant="body2" color="text.secondary">
-                Proforma generada por la reserva #{proforma.appointment_id}.
+                {t('form.fromAppointment', { id: proforma.appointment_id })}
               </Typography>
             )}
             {isProforma && (
               <Typography variant="body2" color="text.secondary">
-                Puede agregar o quitar productos y servicios y guardar la proforma o facturarla.
+                {t('form.proformaHelp')}
               </Typography>
             )}
           </Grid>
           {/* encabezado de la factura */}
           <Grid size={{ xs: 12, sm: 4 }}>
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
-              <TextField id="date" label="Fecha" value={todayText} slotProps={{ input: { readOnly: true } }} />
+              <TextField id="date" label={t('fields.date')} value={todayText} slotProps={{ input: { readOnly: true } }} />
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="branch"
-                label="Sucursal"
+                label={t('fields.branch')}
                 value={header ? header.branch : ''}
                 slotProps={{ input: { readOnly: true } }}
               />
@@ -308,7 +309,7 @@ export function CreateInvoice() {
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="manager"
-                label="Encargado"
+                label={t('fields.manager')}
                 value={header ? header.name : ''}
                 slotProps={{ input: { readOnly: true } }}
               />
@@ -320,7 +321,7 @@ export function CreateInvoice() {
               {isProforma && (
                 <TextField
                   id="client"
-                  label="Cliente"
+                  label={t('fields.client')}
                   value={proforma ? `${proforma.client_name} — ${proforma.client_email}` : ''}
                   slotProps={{ input: { readOnly: true } }}
                 />
@@ -339,18 +340,18 @@ export function CreateInvoice() {
           </Grid>
           <Grid size={12} sx={{ m: 1 }}>
             <TableContainer component={Paper}>
-              <Table size="small" aria-label="Líneas de la factura">
+              <Table size="small" aria-label={t('form.lines')}>
                 <TableHead>
                   <TableRow>
-                    <StyledTableCell sx={{ width: '34%' }}>Producto o servicio</StyledTableCell>
-                    <StyledTableCell align="right">Precio</StyledTableCell>
+                    <StyledTableCell sx={{ width: '34%' }}>{t('fields.item')}</StyledTableCell>
+                    <StyledTableCell align="right">{t('fields.price')}</StyledTableCell>
                     <StyledTableCell align="center" sx={{ width: 110 }}>
-                      Cantidad
+                      {t('fields.quantity')}
                     </StyledTableCell>
-                    <StyledTableCell align="right">Subtotal</StyledTableCell>
-                    <StyledTableCell align="right">IVA ({taxRate}%)</StyledTableCell>
-                    <StyledTableCell align="right">Total</StyledTableCell>
-                    <StyledTableCell align="center">Eliminar</StyledTableCell>
+                    <StyledTableCell align="right">{t('fields.subtotal')}</StyledTableCell>
+                    <StyledTableCell align="right">{t('fields.tax', { rate: taxRate })}</StyledTableCell>
+                    <StyledTableCell align="right">{t('fields.total')}</StyledTableCell>
+                    <StyledTableCell align="center">{t('common:actions.delete')}</StyledTableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -390,7 +391,7 @@ export function CreateInvoice() {
                                   //con cantidad 0 se quita la línea
                                   if (e.target.value !== '' && Number(e.target.value) === 0) {
                                     remove(index);
-                                    toast('Se eliminó la línea (cantidad 0)');
+                                    toast(t('form.lineRemoved'));
                                   } else {
                                     field.onChange(e);
                                   }
@@ -403,7 +404,7 @@ export function CreateInvoice() {
                         <StyledTableCell align="right">{money(values.tax)}</StyledTableCell>
                         <StyledTableCell align="right">{money(values.total)}</StyledTableCell>
                         <StyledTableCell align="center">
-                          <Tooltip title="Eliminar línea">
+                          <Tooltip title={t('form.removeLine')}>
                             <IconButton color="error" onClick={() => remove(index)}>
                               <DeleteIcon />
                             </IconButton>
@@ -421,24 +422,24 @@ export function CreateInvoice() {
                         startIcon={<AddIcon />}
                         onClick={() => append({ item: '', quantity: 1 })}
                       >
-                        Agregar línea
+                        {t('form.addLine')}
                       </Button>
                     </StyledTableCell>
                     <StyledTableCell align="right">
                       <Typography variant="caption" sx={{ display: 'block' }}>
-                        Subtotal
+                        {t('fields.subtotal')}
                       </Typography>
                       {money(totals.subtotal)}
                     </StyledTableCell>
                     <StyledTableCell align="right">
                       <Typography variant="caption" sx={{ display: 'block' }}>
-                        Impuesto
+                        {t('fields.taxTotal')}
                       </Typography>
                       {money(totals.tax)}
                     </StyledTableCell>
                     <StyledTableCell align="right" sx={{ fontWeight: 'bold' }}>
                       <Typography variant="caption" sx={{ display: 'block' }}>
-                        Total a pagar
+                        {t('fields.totalToPay')}
                       </Typography>
                       {money(totals.total)}
                     </StyledTableCell>
@@ -458,7 +459,7 @@ export function CreateInvoice() {
           </Grid>
           <Grid size={12}>
             <Button type="submit" variant="outlined" color="secondary" sx={{ m: 1 }}>
-              Guardar proforma
+              {t('form.saveProforma')}
             </Button>
             <Button
               variant="contained"
@@ -466,10 +467,10 @@ export function CreateInvoice() {
               sx={{ m: 1 }}
               onClick={handleSubmit((data) => onSubmit(data, false), onError)}
             >
-              Facturar
+              {t('form.issue')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/invoice')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

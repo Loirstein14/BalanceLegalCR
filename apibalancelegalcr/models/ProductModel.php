@@ -10,7 +10,7 @@ class ProductModel
     public function all()
     {
         try {
-            $vSql = "SELECT p.id, p.name, p.price, p.image_path, c.name AS category
+            $vSql = "SELECT p.id, p.name, p.price, p.image_path, p.category_id, c.name AS category
                      FROM products p, product_categories c
                      WHERE p.category_id = c.id AND p.is_active = 1
                      ORDER BY p.name;";

@@ -1,0 +1,17 @@
+{
+  "intro": "Legal and notary services with personal attention. Book an appointment with the lawyer of your choice and browse our products.",
+  "sections": {
+    "products": {
+      "title": "Products",
+      "text": "Certifications, certified copies and legal books."
+    },
+    "invoices": {
+      "title": "Invoices",
+      "text": "Invoice history with details and totals."
+    },
+    "appointments": {
+      "title": "Appointments",
+      "text": "Branch appointments with their status and details."
+    }
+  }
+}

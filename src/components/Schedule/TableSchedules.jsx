@@ -22,10 +22,12 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ScheduleService from '../../services/ScheduleService';
+import { useTranslation } from 'react-i18next';
 import BranchService from '../../services/BranchService';
 
 //tabla de horarios con filtro por sucursal
 export default function TableSchedules() {
+  const { t } = useTranslation('schedule');
   const [data, setData] = useState([]);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -63,25 +65,25 @@ export default function TableSchedules() {
     setPage(0);
   }, [branchId]);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
         <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, py: 1, flexWrap: 'wrap' }}>
           <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
-            Mantenimiento de Horarios
+            {t('table.title')}
           </Typography>
           <FormControl size="small" sx={{ minWidth: 220 }}>
-            <InputLabel id="filter-branch">Sucursal</InputLabel>
+            <InputLabel id="filter-branch">{t('common:range.branch')}</InputLabel>
             <Select
               labelId="filter-branch"
-              label="Sucursal"
+              label={t('common:range.branch')}
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
             >
-              <MenuItem value="">Todas</MenuItem>
+              <MenuItem value="">{t('common:range.all')}</MenuItem>
               {dataBranches.map((branch) => (
                 <MenuItem key={branch.id} value={branch.id}>
                   {branch.name}
@@ -90,19 +92,19 @@ export default function TableSchedules() {
             </Select>
           </FormControl>
           <Button component={Link} to="/schedule/create" variant="contained" startIcon={<AddIcon />}>
-            Nuevo horario
+            {t('table.new')}
           </Button>
         </Toolbar>
         <TableContainer>
           <Table sx={{ minWidth: 650 }}>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 'bold' }}>Sucursal</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Fecha</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Hora inicio</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Hora fin</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('common:range.branch')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('common:range.date')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('common:range.startHour')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('common:range.endHour')}</TableCell>
                 <TableCell sx={{ fontWeight: 'bold' }} align="center">
-                  Acciones
+                  {t('common:table.actions')}
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -110,7 +112,7 @@ export default function TableSchedules() {
               {data.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} align="center">
-                    No hay horarios registrados
+                    {t('table.empty')}
                   </TableCell>
                 </TableRow>
               )}
@@ -121,12 +123,12 @@ export default function TableSchedules() {
                   <TableCell>{row.start_time}</TableCell>
                   <TableCell>{row.end_time}</TableCell>
                   <TableCell align="center">
-                    <Tooltip title="Ver detalle">
+                    <Tooltip title={t('common:actions.viewDetail')}>
                       <IconButton component={Link} to={`/schedule/${row.id}`} color="primary">
                         <VisibilityIcon />
                       </IconButton>
                     </Tooltip>
-                    <Tooltip title="Modificar">
+                    <Tooltip title={t('common:actions.edit')}>
                       <IconButton component={Link} to={`/schedule/update/${row.id}`} color="primary">
                         <EditIcon />
                       </IconButton>
@@ -148,8 +150,8 @@ export default function TableSchedules() {
             setRowsPerPage(parseInt(e.target.value, 10));
             setPage(0);
           }}
-          labelRowsPerPage="Filas por página"
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
+          labelRowsPerPage={t('common:table.rowsPerPage')}
+          labelDisplayedRows={({ from, to, count }) => t('common:table.displayedRows', { from, to, count })}
         />
       </Paper>
     </Box>

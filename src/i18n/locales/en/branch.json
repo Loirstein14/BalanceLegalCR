@@ -1,0 +1,44 @@
+{
+  "fields": {
+    "branch": "Branch",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "description": "Description",
+    "address": "Address",
+    "managers": "Managers"
+  },
+  "detail": {
+    "managers": "Managers ({{count}})",
+    "noManagers": "This branch has no managers assigned yet."
+  },
+  "table": {
+    "title": "Branch Maintenance",
+    "new": "New branch"
+  },
+  "form": {
+    "createTitle": "Create Branch",
+    "updateTitle": "Update Branch",
+    "noManagers": "No managers available",
+    "managersHelp": "You can choose one or more managers"
+  },
+  "validation": {
+    "nameRequired": "Name is required",
+    "nameMin": "Name must be at least 3 characters",
+    "nameMax": "Name can be at most 100 characters",
+    "descriptionRequired": "Description is required",
+    "descriptionMin": "Description must be at least 10 characters",
+    "addressRequired": "Address is required",
+    "addressMin": "Address must be at least 10 characters",
+    "phoneRequired": "Phone is required",
+    "phoneFormat": "Phone must use the format 2222-3333",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Email is not valid"
+  },
+  "messages": {
+    "created": "Branch created #{{id}} - {{name}}",
+    "updated": "Branch updated #{{id}} - {{name}}",
+    "createError": "Could not create the branch",
+    "updateError": "Could not update the branch"
+  }
+}

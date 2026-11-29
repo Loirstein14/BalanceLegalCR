@@ -17,7 +17,7 @@ class Response
             $json = $response;
         } else {
             $this->status =400;
-            $json =  $message ?? "No se efectuo la solicitud";
+            $json =  $message ?? Lang::get('request.failed');
         }
         //Escribir respuesta JSON con código de estado HTTP
         echo json_encode(

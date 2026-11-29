@@ -1,0 +1,80 @@
+{
+  "fields": {
+    "invoice": "Factura",
+    "date": "Fecha",
+    "client": "Cliente",
+    "total": "Total",
+    "status": "Estado",
+    "branch": "Sucursal",
+    "manager": "Encargado",
+    "item": "Producto o servicio",
+    "price": "Precio",
+    "quantity": "Cantidad",
+    "subtotal": "Subtotal",
+    "tax": "IVA ({{rate}}%)",
+    "taxTotal": "Impuesto",
+    "totalToPay": "Total a pagar",
+    "description": "Descripción",
+    "type": "Tipo"
+  },
+  "itemType": {
+    "service": "Servicio",
+    "product": "Producto"
+  },
+  "list": {
+    "title": "Historial de Facturas · {{branch}}",
+    "new": "Nueva factura",
+    "empty": "No hay facturas con esos filtros",
+    "view": "Ver factura",
+    "editProforma": "Editar o facturar proforma"
+  },
+  "detail": {
+    "title": "Factura {{number}}",
+    "idNumber": "Identificación: {{value}}",
+    "email": "Correo: {{value}}"
+  },
+  "form": {
+    "title": "Registrar Factura",
+    "proformaTitle": "Proforma #{{id}}",
+    "fromAppointment": "Proforma generada por la reserva #{{id}}.",
+    "proformaHelp": "Puede agregar o quitar productos y servicios y guardar la proforma o facturarla.",
+    "lines": "Líneas de la factura",
+    "lineRemoved": "Se eliminó la línea (cantidad 0)",
+    "removeLine": "Eliminar línea",
+    "addLine": "Agregar línea",
+    "saveProforma": "Guardar proforma",
+    "issue": "Facturar",
+    "select": "Seleccione...",
+    "services": "Servicios",
+    "products": "Productos"
+  },
+  "void": {
+    "button": "Anular factura",
+    "confirm": "¿Desea anular la factura {{number}}? Esta acción no se puede deshacer.",
+    "yes": "Sí, anular"
+  },
+  "dollar": {
+    "unavailable": "Tipo de cambio no disponible",
+    "loading": "Consultando el tipo de cambio...",
+    "total": "Total en dólares: ${{value}}",
+    "rate": "Tipo de cambio de venta ₡{{rate}} del {{date}}"
+  },
+  "validation": {
+    "clientSelect": "Seleccione un cliente",
+    "clientRequired": "El cliente es requerido",
+    "itemRequired": "Seleccione un producto o servicio",
+    "quantityRequired": "La cantidad es requerida",
+    "quantityMin": "Mínimo 1",
+    "quantityMax": "Máximo 999",
+    "itemsMin": "Agregue al menos un producto o servicio",
+    "itemsRepeated": "Hay un producto o servicio repetido"
+  },
+  "messages": {
+    "created": "Factura {{number}} registrada a {{client}} por {{total}}",
+    "proformaSaved": "{{number}} guardada a {{client}} por {{total}}",
+    "proformaIssued": "Proforma #{{id}} facturada como {{number}} por {{total}}",
+    "createError": "No se pudo registrar la factura",
+    "voided": "La factura {{number}} quedó {{status}}",
+    "voidError": "No se pudo anular la factura"
+  }
+}

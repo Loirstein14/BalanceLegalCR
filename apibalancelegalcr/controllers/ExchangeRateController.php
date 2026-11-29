@@ -9,7 +9,7 @@ class exchangerate
             $response = new Response();
             $exchangeM = new ExchangeRateModel();
             $result = $exchangeM->getDollar();
-            $response->toJSON($result, "No se pudo consultar el tipo de cambio en este momento");
+            $response->toJSON($result, Lang::get('exchange.unavailable'));
         } catch (Exception $e) {
             handleException($e);
         }

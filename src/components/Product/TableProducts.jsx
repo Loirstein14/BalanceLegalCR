@@ -24,6 +24,8 @@ import Button from '@mui/material/Button';
 import { visuallyHidden } from '@mui/utils';
 import { Link } from 'react-router-dom';
 import ProductService from '../../services/ProductService';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 
 //los campos numéricos se comparan como número
 function descendingComparator(a, b, orderBy) {
@@ -56,16 +58,17 @@ function stableSort(array, comparator) {
   return stabilizedThis.map((el) => el[0]);
 }
 
-//encabezados de la tabla
+//encabezados de la tabla con la llave del texto
 const headCells = [
-  { id: 'name', numeric: false, label: 'Producto' },
-  { id: 'category', numeric: false, label: 'Categoría' },
-  { id: 'price', numeric: true, label: 'Precio' },
+  { id: 'name', numeric: false, label: 'fields.product' },
+  { id: 'category', numeric: false, label: 'fields.category' },
+  { id: 'price', numeric: true, label: 'fields.price' },
 ];
 
 //encabezado de la tabla con ordenamiento
 function TableProductsHead(props) {
   const { order, orderBy, onRequestSort } = props;
+  const { t } = useTranslation('product');
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
   };
@@ -85,17 +88,17 @@ function TableProductsHead(props) {
               direction={orderBy === headCell.id ? order : 'asc'}
               onClick={createSortHandler(headCell.id)}
             >
-              {headCell.label}
+              {t(headCell.label)}
               {orderBy === headCell.id ? (
                 <Box component="span" sx={visuallyHidden}>
-                  {order === 'desc' ? 'orden descendente' : 'orden ascendente'}
+                  {order === 'desc' ? t('common:table.sortDesc') : t('common:table.sortAsc')}
                 </Box>
               ) : null}
             </TableSortLabel>
           </TableCell>
         ))}
         <TableCell align="center" sx={{ fontWeight: 'bold' }}>
-          Acciones
+          {t('common:table.actions')}
         </TableCell>
       </TableRow>
     </TableHead>
@@ -110,6 +113,7 @@ TableProductsHead.propTypes = {
 
 //tabla de mantenimiento de productos
 export default function TableProducts() {
+  const { t } = useTranslation('product');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -154,8 +158,8 @@ export default function TableProducts() {
     setDense(event.target.checked);
   };
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
     <>
@@ -164,10 +168,10 @@ export default function TableProducts() {
           <Paper sx={{ width: '100%', mb: 2 }}>
             <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 1 } }}>
               <Typography sx={{ flex: '1 1 100%' }} variant="h6" component="div">
-                Mantenimiento de Productos
+                {t('table.title')}
               </Typography>
               <Button component={Link} to="/product/create" variant="contained" startIcon={<AddIcon />} sx={{ flexShrink: 0 }}>
-                Nuevo producto
+                {t('table.new')}
               </Button>
             </Toolbar>
             <TableContainer>
@@ -183,12 +187,12 @@ export default function TableProducts() {
                     .map((row) => (
                       <TableRow hover key={row.id}>
                         <TableCell>{row.name}</TableCell>
-                        <TableCell>{row.category}</TableCell>
+                        <TableCell>{t(`categories.${row.category_id}`, { defaultValue: row.category })}</TableCell>
                         <TableCell align="right">
-                          ₡{Number(row.price).toLocaleString('es-CR')}
+                          {money(row.price)}
                         </TableCell>
                         <TableCell align="center">
-                          <Tooltip title="Ver detalle">
+                          <Tooltip title={t('common:actions.viewDetail')}>
                             <IconButton
                               component={Link}
                               to={`/product/${row.id}`}
@@ -197,7 +201,7 @@ export default function TableProducts() {
                               <VisibilityIcon />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title="Modificar">
+                          <Tooltip title={t('common:actions.edit')}>
                             <IconButton component={Link} to={`/product/update/${row.id}`} color="primary">
                               <EditIcon />
                             </IconButton>
@@ -216,13 +220,13 @@ export default function TableProducts() {
               page={page}
               onPageChange={handleChangePage}
               onRowsPerPageChange={handleChangeRowsPerPage}
-              labelRowsPerPage="Filas por página"
-              labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
+              labelRowsPerPage={t('common:table.rowsPerPage')}
+              labelDisplayedRows={({ from, to, count }) => t('common:table.displayedRows', { from, to, count })}
             />
           </Paper>
           <FormControlLabel
             control={<Switch checked={dense} onChange={handleChangeDense} />}
-            label="Compactar filas"
+            label={t('common:table.dense')}
           />
         </Box>
       )}

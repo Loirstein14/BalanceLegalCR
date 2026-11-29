@@ -29,6 +29,8 @@ import AddIcon from '@mui/icons-material/Add';
 import { visuallyHidden } from '@mui/utils';
 import { Link } from 'react-router-dom';
 import InvoiceService from '../../services/InvoiceService';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 
 //el total se compara como número
 function descendingComparator(a, b, orderBy) {
@@ -71,15 +73,16 @@ const statusColor = (statusId) => {
 
 //máximo 4 columnas
 const headCells = [
-  { id: 'number', numeric: false, label: 'Factura' },
-  { id: 'invoice_datetime', numeric: false, label: 'Fecha' },
-  { id: 'client', numeric: false, label: 'Cliente' },
-  { id: 'total', numeric: true, label: 'Total' },
+  { id: 'number', numeric: false, label: 'fields.invoice' },
+  { id: 'invoice_datetime', numeric: false, label: 'fields.date' },
+  { id: 'client', numeric: false, label: 'fields.client' },
+  { id: 'total', numeric: true, label: 'fields.total' },
 ];
 
 //encabezado de la tabla con ordenamiento
 function TableInvoicesHead(props) {
   const { order, orderBy, onRequestSort } = props;
+  const { t } = useTranslation('invoice');
   const createSortHandler = (property) => (event) => {
     onRequestSort(event, property);
   };
@@ -99,17 +102,17 @@ function TableInvoicesHead(props) {
               direction={orderBy === headCell.id ? order : 'asc'}
               onClick={createSortHandler(headCell.id)}
             >
-              {headCell.label}
+              {t(headCell.label)}
               {orderBy === headCell.id ? (
                 <Box component="span" sx={visuallyHidden}>
-                  {order === 'desc' ? 'orden descendente' : 'orden ascendente'}
+                  {order === 'desc' ? t('common:table.sortDesc') : t('common:table.sortAsc')}
                 </Box>
               ) : null}
             </TableSortLabel>
           </TableCell>
         ))}
         <TableCell align="center" sx={{ fontWeight: 'bold' }}>
-          Acciones
+          {t('common:table.actions')}
         </TableCell>
       </TableRow>
     </TableHead>
@@ -124,6 +127,7 @@ TableInvoicesHead.propTypes = {
 
 //historial de facturas con filtros
 export default function TableInvoices() {
+  const { t } = useTranslation('invoice');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -166,8 +170,8 @@ export default function TableInvoices() {
     setPage(0);
   };
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   //clientes sin repetir para el filtro
   const clients = data
@@ -207,17 +211,17 @@ export default function TableInvoices() {
           <Paper sx={{ width: '100%', mb: 2 }}>
             <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, py: 1, flexWrap: 'wrap' }}>
               <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
-                Historial de Facturas · {data[0].branch}
+                {t('list.title', { branch: data[0].branch })}
               </Typography>
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel id="filter-client">Cliente</InputLabel>
+                <InputLabel id="filter-client">{t('fields.client')}</InputLabel>
                 <Select
                   labelId="filter-client"
-                  label="Cliente"
+                  label={t('fields.client')}
                   value={clientId}
                   onChange={(e) => changeClient(e.target.value)}
                 >
-                  <MenuItem value="">Todos</MenuItem>
+                  <MenuItem value="">{t('appointment:list.allClients')}</MenuItem>
                   {clients.map((row) => (
                     <MenuItem key={row.client_id} value={row.client_id}>
                       {row.client}
@@ -228,16 +232,16 @@ export default function TableInvoices() {
               <TextField
                 size="small"
                 type="date"
-                label="Fecha"
+                label={t('fields.date')}
                 value={date}
                 onChange={(e) => changeDate(e.target.value)}
                 slotProps={{ inputLabel: { shrink: true } }}
               />
               <Button variant="outlined" startIcon={<FilterAltOffIcon />} onClick={cleanFilters}>
-                Limpiar
+                {t('common:actions.clear')}
               </Button>
               <Button component={Link} to="/invoice/create" variant="contained" startIcon={<AddIcon />}>
-                Nueva factura
+                {t('list.new')}
               </Button>
             </Toolbar>
             <TableContainer>
@@ -251,7 +255,7 @@ export default function TableInvoices() {
                   {filtered.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={5} align="center">
-                        No hay facturas con esos filtros
+                        {t('list.empty')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -263,7 +267,7 @@ export default function TableInvoices() {
                           {row.number}
                           <br />
                           <Chip
-                            label={row.status}
+                            label={t(`common:invoiceStatus.${row.status_id}`, { defaultValue: row.status })}
                             size="small"
                             color={statusColor(row.status_id)}
                             sx={{ mt: 0.5, fontWeight: 'bold' }}
@@ -272,10 +276,10 @@ export default function TableInvoices() {
                         <TableCell>{row.invoice_date}</TableCell>
                         <TableCell>{row.client}</TableCell>
                         <TableCell align="right">
-                          ₡{Number(row.total).toLocaleString('es-CR', { minimumFractionDigits: 2 })}
+                          {money(row.total)}
                         </TableCell>
                         <TableCell align="center">
-                          <Tooltip title="Ver factura">
+                          <Tooltip title={t('list.view')}>
                             <IconButton
                               component={Link}
                               to={`/invoice/${row.id}`}
@@ -286,7 +290,7 @@ export default function TableInvoices() {
                           </Tooltip>
                           {/* solo las proformas se pueden editar o facturar */}
                           {row.status_id === 1 && (
-                            <Tooltip title="Editar o facturar proforma">
+                            <Tooltip title={t('list.editProforma')}>
                               <IconButton component={Link} to={`/invoice/issue/${row.id}`} color="success">
                                 <PointOfSaleIcon />
                               </IconButton>
@@ -306,8 +310,8 @@ export default function TableInvoices() {
               page={page}
               onPageChange={handleChangePage}
               onRowsPerPageChange={handleChangeRowsPerPage}
-              labelRowsPerPage="Filas por página"
-              labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
+              labelRowsPerPage={t('common:table.rowsPerPage')}
+              labelDisplayedRows={({ from, to, count }) => t('common:table.displayedRows', { from, to, count })}
             />
           </Paper>
         </Box>

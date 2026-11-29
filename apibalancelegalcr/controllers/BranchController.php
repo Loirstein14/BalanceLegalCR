@@ -33,7 +33,7 @@ class branch
             $response = new Response();
             $branchM = new BranchModel();
             $result = $branchM->availableManagers($idBranch);
-            $response->toJSON($result, "No hay encargados disponibles");
+            $response->toJSON($result, Lang::get('branch.noManagers'));
         } catch (Exception $e) {
             handleException($e);
         }
@@ -48,7 +48,7 @@ class branch
             $branchM = new BranchModel();
             //el nombre no se puede repetir
             if ($branchM->nameExists($inputJSON->name)) {
-                $response->toJSON(null, "Ya existe una sucursal con ese nombre");
+                $response->toJSON(null, Lang::get('branch.duplicate'));
                 return;
             }
             $result = $branchM->create($inputJSON);
@@ -67,7 +67,7 @@ class branch
             $branchM = new BranchModel();
             //el nombre no se puede repetir con otra sucursal
             if ($branchM->nameExists($inputJSON->name, $inputJSON->id)) {
-                $response->toJSON(null, "Ya existe una sucursal con ese nombre");
+                $response->toJSON(null, Lang::get('branch.duplicate'));
                 return;
             }
             $result = $branchM->update($inputJSON);

@@ -3,15 +3,16 @@
 class ScheduleModel
 {
     public $enlace;
+    private $campos;
     public function __construct()
     {
         $this->enlace = new MySqlConnect(); //Conectarse a la BD
+        //horas sin segundos y fecha en el formato del idioma
+        $this->campos = "s.id, s.branch_id, b.name AS branch, s.schedule_date,
+                           DATE_FORMAT(s.schedule_date, '" . Lang::sqlDate() . "') AS date_text,
+                           TIME_FORMAT(s.start_time, '%H:%i') AS start_time,
+                           TIME_FORMAT(s.end_time, '%H:%i') AS end_time";
     }
-    //horas sin segundos y fecha en dd/mm/aaaa
-    private $campos = "s.id, s.branch_id, b.name AS branch, s.schedule_date,
-                       DATE_FORMAT(s.schedule_date, '%d/%m/%Y') AS date_text,
-                       TIME_FORMAT(s.start_time, '%H:%i') AS start_time,
-                       TIME_FORMAT(s.end_time, '%H:%i') AS end_time";
     //horarios de hoy en adelante primero
     public function all()
     {
@@ -91,26 +92,26 @@ class ScheduleModel
         if (empty($objeto->start_date) || empty($objeto->end_date)
             || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $objeto->start_date)
             || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $objeto->end_date)) {
-            return "La fecha inicial y la fecha final son requeridas";
+            return Lang::get('range.required');
         }
         if ($this->isPastDate($objeto->start_date)) {
-            return "La fecha inicial no puede ser anterior a hoy";
+            return Lang::get('range.startPast');
         }
         if ($objeto->end_date < $objeto->start_date) {
-            return "La fecha final debe ser igual o posterior a la fecha inicial";
+            return Lang::get('range.endAfter');
         }
         //máximo 3 meses por rango
         $dias = (strtotime($objeto->end_date) - strtotime($objeto->start_date)) / 86400;
         if ($dias > 92) {
-            return "El rango puede ser de máximo 3 meses";
+            return Lang::get('range.max');
         }
         //al menos un día de la semana
         if (empty($objeto->weekdays) || !is_array($objeto->weekdays)) {
-            return "Seleccione al menos un día de la semana";
+            return Lang::get('range.weekdays');
         }
         foreach ($objeto->weekdays as $day) {
             if (!in_array($day, [1, 2, 3, 4, 5, 6, 7])) {
-                return "Día de la semana no válido";
+                return Lang::get('range.weekdayInvalid');
             }
         }
         return null;

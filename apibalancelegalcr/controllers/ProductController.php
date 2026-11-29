@@ -36,7 +36,7 @@ class product
             $productM = new ProductModel();
             //el nombre no se puede repetir
             if ($productM->nameExists($inputJSON->name)) {
-                $response->toJSON(null, "Ya existe un producto con ese nombre");
+                $response->toJSON(null, Lang::get('product.duplicate'));
                 return;
             }
             $result = $productM->create($inputJSON);
@@ -55,7 +55,7 @@ class product
             $productM = new ProductModel();
             //el nombre no se puede repetir con otro producto
             if ($productM->nameExists($inputJSON->name, $inputJSON->id)) {
-                $response->toJSON(null, "Ya existe un producto con ese nombre");
+                $response->toJSON(null, Lang::get('product.duplicate'));
                 return;
             }
             $result = $productM->update($inputJSON);

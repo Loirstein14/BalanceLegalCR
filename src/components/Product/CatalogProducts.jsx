@@ -6,10 +6,12 @@ import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import SearchIcon from '@mui/icons-material/Search';
 import ProductService from '../../services/ProductService';
+import { useTranslation } from 'react-i18next';
 import { ListCardProducts } from './ListCardProducts';
 
 //catálogo de productos para todos los usuarios
 export function CatalogProducts() {
+  const { t } = useTranslation('product');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -33,8 +35,8 @@ export function CatalogProducts() {
       });
   }, []);
 
-  if (!loaded) return <p>Cargando..</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   //productos que tienen en el nombre lo que se escribió
   const filtered = data
@@ -45,11 +47,11 @@ export function CatalogProducts() {
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Typography variant="h4" component="h1">
-          Productos
+          {t('catalog.title')}
         </Typography>
         <TextField
           size="small"
-          label="Buscar producto"
+          label={t('catalog.search')}
           value={name}
           onChange={(e) => setName(e.target.value)}
           sx={{ minWidth: 280 }}
@@ -66,7 +68,7 @@ export function CatalogProducts() {
       </Box>
       {filtered.length === 0 && (
         <Typography variant="body1" color="text.secondary" sx={{ mt: 3 }}>
-          No hay productos con ese nombre
+          {t('catalog.empty')}
         </Typography>
       )}
       <ListCardProducts data={filtered} />

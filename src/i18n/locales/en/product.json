@@ -1,0 +1,63 @@
+{
+  "catalog": {
+    "title": "Products",
+    "search": "Search product",
+    "empty": "No products match that name"
+  },
+  "categories": {
+    "1": "Certifications",
+    "2": "Certified copies",
+    "3": "Legal books"
+  },
+  "deliveryFormats": {
+    "physical": "Physical",
+    "digital": "Digital"
+  },
+  "fields": {
+    "product": "Product",
+    "name": "Name",
+    "description": "Description",
+    "price": "Price",
+    "priceColones": "Price (₡)",
+    "category": "Category",
+    "deliveryFormat": "Delivery format",
+    "deliveryTime": "Delivery time",
+    "deliveryDays": "Delivery time (business days)",
+    "image": "Image (JPG, PNG or GIF, 2 MB max)"
+  },
+  "detail": {
+    "businessDays_one": "{{count}} business day",
+    "businessDays_other": "{{count}} business days"
+  },
+  "table": {
+    "title": "Product Maintenance",
+    "new": "New product"
+  },
+  "form": {
+    "createTitle": "Create Product",
+    "updateTitle": "Update Product",
+    "preview": "Preview",
+    "image": "Product image"
+  },
+  "validation": {
+    "nameRequired": "Name is required",
+    "nameMin": "Name must be at least 3 characters",
+    "nameMax": "Name can be at most 120 characters",
+    "descriptionRequired": "Description is required",
+    "descriptionMin": "Description must be at least 10 characters",
+    "priceRequired": "Price is required",
+    "pricePositive": "Price must be greater than 0",
+    "categorySelect": "Select a category",
+    "categoryRequired": "Category is required",
+    "deliveryFormatRequired": "Delivery format is required",
+    "deliveryDaysRequired": "Delivery time is required",
+    "deliveryDaysMax": "30 business days max"
+  },
+  "messages": {
+    "created": "Product created #{{id}} - {{name}}",
+    "updated": "Product updated #{{id}} - {{name}}",
+    "createError": "Could not create the product",
+    "updateError": "Could not update the product",
+    "imageError": "Could not upload the image"
+  }
+}

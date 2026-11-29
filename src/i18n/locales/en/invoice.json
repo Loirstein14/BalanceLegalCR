@@ -1,0 +1,80 @@
+{
+  "fields": {
+    "invoice": "Invoice",
+    "date": "Date",
+    "client": "Client",
+    "total": "Total",
+    "status": "Status",
+    "branch": "Branch",
+    "manager": "Manager",
+    "item": "Product or service",
+    "price": "Price",
+    "quantity": "Quantity",
+    "subtotal": "Subtotal",
+    "tax": "VAT ({{rate}}%)",
+    "taxTotal": "Tax",
+    "totalToPay": "Total due",
+    "description": "Description",
+    "type": "Type"
+  },
+  "itemType": {
+    "service": "Service",
+    "product": "Product"
+  },
+  "list": {
+    "title": "Invoice History · {{branch}}",
+    "new": "New invoice",
+    "empty": "No invoices match those filters",
+    "view": "View invoice",
+    "editProforma": "Edit or issue proforma"
+  },
+  "detail": {
+    "title": "Invoice {{number}}",
+    "idNumber": "ID: {{value}}",
+    "email": "Email: {{value}}"
+  },
+  "form": {
+    "title": "Create Invoice",
+    "proformaTitle": "Proforma #{{id}}",
+    "fromAppointment": "Proforma created from appointment #{{id}}.",
+    "proformaHelp": "You can add or remove products and services, then save the proforma or issue it.",
+    "lines": "Invoice lines",
+    "lineRemoved": "Line removed (quantity 0)",
+    "removeLine": "Remove line",
+    "addLine": "Add line",
+    "saveProforma": "Save proforma",
+    "issue": "Issue invoice",
+    "select": "Select...",
+    "services": "Services",
+    "products": "Products"
+  },
+  "void": {
+    "button": "Void invoice",
+    "confirm": "Do you want to void invoice {{number}}? This cannot be undone.",
+    "yes": "Yes, void"
+  },
+  "dollar": {
+    "unavailable": "Exchange rate not available",
+    "loading": "Getting the exchange rate...",
+    "total": "Total in dollars: ${{value}}",
+    "rate": "Selling exchange rate ₡{{rate}} on {{date}}"
+  },
+  "validation": {
+    "clientSelect": "Select a client",
+    "clientRequired": "Client is required",
+    "itemRequired": "Select a product or service",
+    "quantityRequired": "Quantity is required",
+    "quantityMin": "Minimum 1",
+    "quantityMax": "Maximum 999",
+    "itemsMin": "Add at least one product or service",
+    "itemsRepeated": "A product or service is repeated"
+  },
+  "messages": {
+    "created": "Invoice {{number}} created for {{client}} for {{total}}",
+    "proformaSaved": "{{number}} saved for {{client}} for {{total}}",
+    "proformaIssued": "Proforma #{{id}} issued as {{number}} for {{total}}",
+    "createError": "Could not create the invoice",
+    "voided": "Invoice {{number}} is now {{status}}",
+    "voidError": "Could not void the invoice"
+  }
+}

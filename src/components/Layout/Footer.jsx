@@ -3,7 +3,9 @@ import React from "react";
 import { Container, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import Toolbar from "@mui/material/Toolbar";
+import { useTranslation } from "react-i18next";
 export function Footer() {
+  const { t } = useTranslation();
   return (
     <Toolbar
       sx={{
@@ -22,7 +24,7 @@ export function Footer() {
         <Grid container sx={{ alignItems: "center" }}>
           <Grid size={4}>
             <Typography align="left" variant="body2" sx={{ color: "common.white" }}>
-              Universidad Técnica Nacional
+              {t("footer.university")}
             </Typography>
           </Grid>
           <Grid size={4}>

@@ -24,9 +24,11 @@ import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import AddIcon from '@mui/icons-material/Add';
 import { Link } from 'react-router-dom';
 import AppointmentService from '../../services/AppointmentService';
+import { useTranslation } from 'react-i18next';
 
 //historial de reservas con filtros
 export function ListAppointments() {
+  const { t } = useTranslation('appointment');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -49,8 +51,8 @@ export function ListAppointments() {
       });
   }, []);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   //clientes sin repetir para el filtro
   const clients = data
@@ -80,17 +82,17 @@ export function ListAppointments() {
           <Paper sx={{ width: '100%', mb: 2 }}>
             <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, py: 1, flexWrap: 'wrap' }}>
               <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
-                Historial de Reservas · {data[0].branch}
+                {t('list.title', { branch: data[0].branch })}
               </Typography>
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel id="filter-client">Cliente</InputLabel>
+                <InputLabel id="filter-client">{t('fields.client')}</InputLabel>
                 <Select
                   labelId="filter-client"
-                  label="Cliente"
+                  label={t('fields.client')}
                   value={clientId}
                   onChange={(e) => setClientId(e.target.value)}
                 >
-                  <MenuItem value="">Todos</MenuItem>
+                  <MenuItem value="">{t('list.allClients')}</MenuItem>
                   {clients.map((row) => (
                     <MenuItem key={row.client_id} value={row.client_id}>
                       {row.client}
@@ -101,28 +103,28 @@ export function ListAppointments() {
               <TextField
                 size="small"
                 type="date"
-                label="Fecha"
+                label={t('fields.date')}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 slotProps={{ inputLabel: { shrink: true } }}
               />
               <Button variant="outlined" startIcon={<FilterAltOffIcon />} onClick={cleanFilters}>
-                Limpiar
+                {t('common:actions.clear')}
               </Button>
               <Button component={Link} to="/appointment/create" variant="contained" startIcon={<AddIcon />}>
-                Nueva reserva
+                {t('list.new')}
               </Button>
             </Toolbar>
             <TableContainer>
               <Table sx={{ minWidth: 650 }}>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 'bold' }}>Fecha y hora</TableCell>
-                    <TableCell sx={{ fontWeight: 'bold' }}>Cliente</TableCell>
-                    <TableCell sx={{ fontWeight: 'bold' }}>Servicio</TableCell>
-                    <TableCell sx={{ fontWeight: 'bold' }}>Estado</TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.dateTime')}</TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.client')}</TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.service')}</TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.status')}</TableCell>
                     <TableCell align="center" sx={{ fontWeight: 'bold' }}>
-                      Detalle
+                      {t('common:actions.detail')}
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -130,7 +132,7 @@ export function ListAppointments() {
                   {filtered.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={5} align="center">
-                        No hay reservas con esos filtros
+                        {t('list.empty')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -147,13 +149,13 @@ export function ListAppointments() {
                       <TableCell>
                         {/* el color del estado viene de la BD */}
                         <Chip
-                          label={row.status}
+                          label={t(`common:appointmentStatus.${row.status_id}`, { defaultValue: row.status })}
                           size="small"
                           sx={{ backgroundColor: row.status_color, color: 'common.white', fontWeight: 'bold' }}
                         />
                       </TableCell>
                       <TableCell align="center">
-                        <Tooltip title="Ver detalle">
+                        <Tooltip title={t('common:actions.viewDetail')}>
                           <IconButton
                             component={Link}
                             to={`/appointment/${row.id}`}

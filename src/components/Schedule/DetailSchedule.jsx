@@ -11,11 +11,13 @@ import StoreIcon from '@mui/icons-material/Store';
 import EventIcon from '@mui/icons-material/Event';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import ScheduleService from '../../services/ScheduleService';
+import { useTranslation } from 'react-i18next';
 
 //detalle de un horario
 export function DetailSchedule() {
   const routeParams = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation('schedule');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -33,15 +35,15 @@ export function DetailSchedule() {
       });
   }, [routeParams.id]);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
     <Container component="main" maxWidth="sm" sx={{ mt: 4, mb: 2 }}>
       {data && (
         <Paper variant="outlined" sx={{ p: 3 }}>
           <Typography variant="h5" component="h1" gutterBottom>
-            Horario de atención
+            {t('detail.title')}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
             <StoreIcon color="primary" />
@@ -54,17 +56,17 @@ export function DetailSchedule() {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <ScheduleIcon color="primary" />
             <Typography variant="subtitle1">
-              De {data.start_time} a {data.end_time}
+              {t('common:range.timeRange', { start: data.start_time, end: data.end_time })}
             </Typography>
           </Box>
         </Paper>
       )}
       <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center', gap: 2 }}>
         <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/schedule-table')}>
-          Regresar
+          {t('common:actions.back')}
         </Button>
         <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/schedule/update/${routeParams.id}`}>
-          Modificar
+          {t('common:actions.edit')}
         </Button>
       </Box>
     </Container>

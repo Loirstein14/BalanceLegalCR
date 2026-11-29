@@ -7,9 +7,11 @@ import InputAdornment from '@mui/material/InputAdornment';
 import SearchIcon from '@mui/icons-material/Search';
 import ServiceService from '../../services/ServiceService';
 import { ListCardServices } from './ListCardServices';
+import { useTranslation } from 'react-i18next';
 
 //catálogo de servicios para todos los usuarios
 export function CatalogServices() {
+  const { t } = useTranslation('service');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -31,8 +33,8 @@ export function CatalogServices() {
       });
   }, []);
 
-  if (!loaded) return <p>Cargando..</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   //solo los activos y que el nombre tenga lo que se escribió
   const filtered = data
@@ -46,11 +48,11 @@ export function CatalogServices() {
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Typography variant="h4" component="h1">
-          Servicios
+          {t('catalog.title')}
         </Typography>
         <TextField
           size="small"
-          label="Buscar por nombre"
+          label={t('catalog.search')}
           value={name}
           onChange={(e) => setName(e.target.value)}
           sx={{ minWidth: 280 }}
@@ -67,7 +69,7 @@ export function CatalogServices() {
       </Box>
       {filtered.length === 0 && (
         <Typography variant="body1" color="text.secondary" sx={{ mt: 3 }}>
-          No hay servicios con ese nombre
+          {t('catalog.empty')}
         </Typography>
       )}
       <ListCardServices data={filtered} />

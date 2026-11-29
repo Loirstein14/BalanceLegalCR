@@ -33,7 +33,7 @@ class service
             $response = new Response();
             $serviceM = new ServiceModel();
             $result = $serviceM->getByBranch($idBranch);
-            $response->toJSON($result, "La sucursal no tiene servicios activos");
+            $response->toJSON($result, Lang::get('service.noneActive'));
         } catch (Exception $e) {
             handleException($e);
         }
@@ -48,7 +48,7 @@ class service
             $serviceM = new ServiceModel();
             //el nombre no se puede repetir
             if ($serviceM->nameExists($inputJSON->name)) {
-                $response->toJSON(null, "Ya existe un servicio con ese nombre");
+                $response->toJSON(null, Lang::get('service.duplicate'));
                 return;
             }
             $result = $serviceM->create($inputJSON);
@@ -67,7 +67,7 @@ class service
             $serviceM = new ServiceModel();
             //el nombre no se puede repetir con otro servicio
             if ($serviceM->nameExists($inputJSON->name, $inputJSON->id)) {
-                $response->toJSON(null, "Ya existe un servicio con ese nombre");
+                $response->toJSON(null, Lang::get('service.duplicate'));
                 return;
             }
             $result = $serviceM->update($inputJSON);

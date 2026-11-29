@@ -2,6 +2,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import ListSubheader from '@mui/material/ListSubheader';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
 
 SelectItem.propTypes = {
   data: PropTypes.array,
@@ -11,6 +12,7 @@ SelectItem.propTypes = {
 };
 //producto o servicio de una línea
 export function SelectItem({ field, data, used, error }) {
+  const { t } = useTranslation('invoice');
   const services = data.filter((item) => item.type === 'S');
   const products = data.filter((item) => item.type === 'P');
   const option = (item) => (
@@ -25,12 +27,12 @@ export function SelectItem({ field, data, used, error }) {
   return (
     <Select {...field} value={field.value} displayEmpty size="small" fullWidth error={error}>
       <MenuItem value="" disabled>
-        Seleccione...
+        {t('form.select')}
       </MenuItem>
       {/* MUI ocupa las opciones sueltas en el Select */}
-      <ListSubheader>Servicios</ListSubheader>
+      <ListSubheader>{t('form.services')}</ListSubheader>
       {services.map(option)}
-      <ListSubheader>Productos</ListSubheader>
+      <ListSubheader>{t('form.products')}</ListSubheader>
       {products.map(option)}
     </Select>
   );

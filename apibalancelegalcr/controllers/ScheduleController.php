@@ -33,7 +33,7 @@ class schedule
             $response = new Response();
             $scheduleM = new ScheduleModel();
             $result = $scheduleM->getByBranch($idBranch);
-            $response->toJSON($result, "La sucursal no tiene horarios registrados");
+            $response->toJSON($result, Lang::get('schedule.empty'));
         } catch (Exception $e) {
             handleException($e);
         }
@@ -54,7 +54,7 @@ class schedule
             }
             $dates = $scheduleM->datesInRange($inputJSON->start_date, $inputJSON->end_date, $inputJSON->weekdays);
             if (count($dates) == 0) {
-                $response->toJSON(null, "Ninguna fecha del rango cae en los días de la semana seleccionados");
+                $response->toJSON(null, Lang::get('range.noDates'));
                 return;
             }
             //si una fecha falla no se guarda ninguna
@@ -63,14 +63,14 @@ class schedule
                 $inputJSON->schedule_date = $date;
                 $mensaje = $this->validar($inputJSON);
                 if ($mensaje) {
-                    $errores[] = date('d/m/Y', strtotime($date)) . ": " . $mensaje;
+                    $errores[] = date(Lang::phpDate(), strtotime($date)) . ": " . $mensaje;
                 }
             }
             if (count($errores) > 0) {
                 //solo se enseñan 3 fechas en el mensaje
-                $response->toJSON(null, "No se guardó ningún horario. Revise estas fechas: "
+                $response->toJSON(null, Lang::get('schedule.notSaved')
                     . implode(" | ", array_slice($errores, 0, 3))
-                    . (count($errores) > 3 ? " | y " . (count($errores) - 3) . " más" : ""));
+                    . (count($errores) > 3 ? Lang::get('range.more', ['count' => count($errores) - 3]) : ""));
                 return;
             }
             $result = [];
@@ -108,16 +108,16 @@ class schedule
     {
         $scheduleM = new ScheduleModel();
         if ($scheduleM->isPastDate($objeto->schedule_date)) {
-            return "La fecha no puede ser anterior a hoy";
+            return Lang::get('date.past');
         }
         //las horas se pueden comparar como texto
         if ($objeto->end_time <= $objeto->start_time) {
-            return "La hora final debe ser mayor a la hora inicial";
+            return Lang::get('time.endAfter');
         }
         //no puede chocar con otro horario ese día
         $choque = $scheduleM->getOverlap($objeto->branch_id, $objeto->schedule_date, $objeto->start_time, $objeto->end_time, $idSchedule);
         if ($choque) {
-            return "Se traslapa con el horario de $choque->start_time a $choque->end_time que ya tiene la sucursal ese día";
+            return Lang::get('schedule.overlap', ['start' => $choque->start_time, 'end' => $choque->end_time]);
         }
         //el horario sí puede tener bloqueos adentro
         return null;

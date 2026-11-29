@@ -12,7 +12,7 @@ class InvoiceModel
         try {
             $vSql = "SELECT i.id, i.status_id, s.name AS status, i.client_id,
                             COALESCE(i.invoice_number, CONCAT('Proforma #', i.id)) AS number,
-                            DATE_FORMAT(COALESCE(i.issued_at, i.created_at), '%d/%m/%Y') AS invoice_date,
+                            DATE_FORMAT(COALESCE(i.issued_at, i.created_at), '" . Lang::sqlDate() . "') AS invoice_date,
                             COALESCE(i.issued_at, i.created_at) AS invoice_datetime,
                             CONCAT(u.first_name, ' ', u.last_name) AS client,
                             b.name AS branch,
@@ -38,7 +38,7 @@ class InvoiceModel
             $vSql = "SELECT i.id, i.status_id, i.client_id, i.branch_id, i.appointment_id,
                             COALESCE(i.invoice_number, CONCAT('Proforma #', i.id)) AS number,
                             s.name AS status,
-                            DATE_FORMAT(COALESCE(i.issued_at, i.created_at), '%d/%m/%Y') AS invoice_date,
+                            DATE_FORMAT(COALESCE(i.issued_at, i.created_at), '" . Lang::sqlDate() . "') AS invoice_date,
                             CONCAT(u.first_name, ' ', u.last_name) AS client_name,
                             u.id_number AS client_id_number,
                             u.email AS client_email,

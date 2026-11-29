@@ -24,9 +24,12 @@ import SearchIcon from '@mui/icons-material/Search';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import GavelIcon from '@mui/icons-material/Gavel';
 import ServiceService from '../../services/ServiceService';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 
 //tabla de servicios con buscador
 export default function TableServices() {
+  const { t } = useTranslation('service');
   //url de las imágenes que están en el API
   const IMG_URL = import.meta.env.VITE_BASE_URL + 'uploads';
   const [data, setData] = useState(null);
@@ -49,8 +52,8 @@ export default function TableServices() {
       });
   }, []);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   //servicios que coinciden con la búsqueda
   const filtered = (data ?? []).filter((s) => s.name.toLowerCase().includes(search.trim().toLowerCase()));
@@ -60,11 +63,11 @@ export default function TableServices() {
       <Paper sx={{ width: '100%', mb: 2 }}>
         <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, flexWrap: 'wrap', py: 1 }}>
           <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
-            Mantenimiento de Servicios
+            {t('table.title')}
           </Typography>
           <TextField
             size="small"
-            placeholder="Buscar por nombre"
+            placeholder={t('catalog.search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -81,18 +84,18 @@ export default function TableServices() {
             }}
           />
           <Button component={Link} to="/service/create" variant="contained" startIcon={<AddIcon />}>
-            Nuevo servicio
+            {t('table.new')}
           </Button>
         </Toolbar>
         <TableContainer>
           <Table sx={{ minWidth: 650 }}>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 'bold' }}>Servicio</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Duración</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Modalidad</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }} align="right">Precio</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }} align="center">Acciones</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.service')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.duration')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.modality')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }} align="right">{t('fields.price')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }} align="center">{t('common:table.actions')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -104,19 +107,19 @@ export default function TableServices() {
                         <GavelIcon />
                       </Avatar>
                       {row.name}
-                      {!row.is_active && <Chip label="Inactivo" size="small" />}
+                      {!row.is_active && <Chip label={t('inactive')} size="small" />}
                     </Box>
                   </TableCell>
-                  <TableCell>{row.duration_minutes / 60} {row.duration_minutes === 60 ? 'hora' : 'horas'}</TableCell>
-                  <TableCell>{row.modality_name}</TableCell>
-                  <TableCell align="right">₡{Number(row.price).toLocaleString('es-CR')}</TableCell>
+                  <TableCell>{t('common:hours', { count: row.duration_minutes / 60 })}</TableCell>
+                  <TableCell>{t(`modalities.${row.modality}`, { defaultValue: row.modality_name })}</TableCell>
+                  <TableCell align="right">{money(row.price)}</TableCell>
                   <TableCell align="center">
-                    <Tooltip title="Ver detalle">
+                    <Tooltip title={t('common:actions.viewDetail')}>
                       <IconButton component={Link} to={`/service/${row.id}`} color="primary">
                         <VisibilityIcon />
                       </IconButton>
                     </Tooltip>
-                    <Tooltip title="Modificar">
+                    <Tooltip title={t('common:actions.edit')}>
                       <IconButton component={Link} to={`/service/update/${row.id}`} color="primary">
                         <EditIcon />
                       </IconButton>
@@ -127,7 +130,7 @@ export default function TableServices() {
               {filtered.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} align="center">
-                    No hay servicios que coincidan con la búsqueda
+                    {t('table.empty')}
                   </TableCell>
                 </TableRow>
               )}
@@ -145,8 +148,8 @@ export default function TableServices() {
             setRowsPerPage(parseInt(e.target.value, 10));
             setPage(0);
           }}
-          labelRowsPerPage="Filas por página"
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
+          labelRowsPerPage={t('common:table.rowsPerPage')}
+          labelDisplayedRows={({ from, to, count }) => t('common:table.displayedRows', { from, to, count })}
         />
       </Paper>
     </Box>

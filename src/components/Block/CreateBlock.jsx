@@ -11,8 +11,9 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { differenceInCalendarDays, eachDayOfInterval, getISODay, parseISO, format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { dateLocale } from '../../i18n/format';
 import BlockService from '../../services/BlockService';
+import { useTranslation } from 'react-i18next';
 import BranchService from '../../services/BranchService';
 import { SelectBranch } from '../Schedule/Form/SelectBranch';
 import { SelectHour } from '../Schedule/Form/SelectHour';
@@ -20,45 +21,46 @@ import { SelectWeekdays } from '../Schedule/Form/SelectWeekdays';
 
 export function CreateBlock() {
   const navigate = useNavigate();
+  const { t } = useTranslation('block');
   //fecha de hoy en aaaa-mm-dd
   const today = new Date().toLocaleDateString('en-CA');
   //validaciones
   const blockSchema = yup.object({
     branch_id: yup
       .number()
-      .typeError('Seleccione una sucursal')
-      .required('La sucursal es requerida'),
+      .typeError(t('common:range.branchSelect'))
+      .required(t('common:range.branchRequired')),
     //rango de fechas
     start_date: yup
       .string()
-      .required('La fecha inicial es requerida')
+      .required(t('common:range.startDateRequired'))
       //la fecha no puede ser antes de hoy
-      .test('fecha-no-pasada', 'La fecha inicial no puede ser anterior a hoy', (value) => !value || value >= today),
+      .test('fecha-no-pasada', t('common:range.startDatePast'), (value) => !value || value >= today),
     end_date: yup
       .string()
-      .required('La fecha final es requerida')
+      .required(t('common:range.endDateRequired'))
       //se compara con la fecha inicial
-      .test('fecha-final', 'La fecha final debe ser igual o posterior a la inicial', function (value) {
+      .test('fecha-final', t('common:range.endDateAfter'), function (value) {
         return !value || !this.parent.start_date || value >= this.parent.start_date;
       })
       //máximo 3 meses
-      .test('maximo-3-meses', 'El rango puede ser de máximo 3 meses', function (value) {
+      .test('maximo-3-meses', t('common:range.max3Months'), function (value) {
         return (
           !value ||
           !this.parent.start_date ||
           differenceInCalendarDays(parseISO(value), parseISO(this.parent.start_date)) <= 92
         );
       }),
-    weekdays: yup.array().min(1, 'Seleccione al menos un día de la semana'),
-    start_time: yup.string().required('La hora inicial es requerida'),
+    weekdays: yup.array().min(1, t('common:range.weekdaysMin')),
+    start_time: yup.string().required(t('common:range.startTimeRequired')),
     end_time: yup
       .string()
-      .required('La hora final es requerida')
+      .required(t('common:range.endTimeRequired'))
       //se compara con la hora inicial
-      .test('hora-final', 'La hora final debe ser mayor a la hora inicial', function (value) {
+      .test('hora-final', t('common:range.endTimeAfter'), function (value) {
         return !value || !this.parent.start_time || value > this.parent.start_time;
       }),
-    reason: yup.string().max(150, 'El motivo puede tener máximo 150 caracteres'),
+    reason: yup.string().max(150, t('validation.reasonMax')),
   });
   const {
     control,
@@ -96,7 +98,7 @@ export function CreateBlock() {
       )
     : [];
   //fecha corta para la vista previa
-  const shortDate = (day) => format(day, 'EEE dd/MM', { locale: es });
+  const shortDate = (day) => format(day, t('common:range.shortDate'), { locale: dateLocale() });
 
   const onSubmit = (DataForm) => {
     console.log('Formulario:');
@@ -110,8 +112,8 @@ export function CreateBlock() {
             const last = response.data[response.data.length - 1];
             toast.success(
               response.data.length === 1
-                ? `Bloqueo creado - ${first.branch} ${first.date_text} de ${first.start_time} a ${first.end_time}`
-                : `Se crearon ${response.data.length} bloqueos - ${first.branch} del ${first.date_text} al ${last.date_text} de ${first.start_time} a ${first.end_time}`,
+                ? t('messages.createdOne', { branch: first.branch, date: first.date_text, start: first.start_time, end: first.end_time })
+                : t('messages.createdMany', { count: response.data.length, branch: first.branch, from: first.date_text, to: last.date_text, start: first.start_time, end: first.end_time }),
               {
                 duration: 5000,
                 position: 'top-center',
@@ -126,7 +128,7 @@ export function CreateBlock() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo crear el bloqueo',
+              : t('messages.createError'),
             { duration: 6000 },
           );
         });
@@ -151,14 +153,14 @@ export function CreateBlock() {
       });
   }, []);
 
-  if (error) return <p>Error: {error.message}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
             <Typography variant="h5" gutterBottom>
-              Crear Bloqueos por rango de fechas
+              {t('form.createTitle')}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -184,7 +186,7 @@ export function CreateBlock() {
                   <TextField
                     {...field}
                     id="start_date"
-                    label="Desde"
+                    label={t('common:range.from')}
                     type="date"
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today } }}
                     error={Boolean(errors.start_date)}
@@ -203,7 +205,7 @@ export function CreateBlock() {
                   <TextField
                     {...field}
                     id="end_date"
-                    label="Hasta"
+                    label={t('common:range.to')}
                     type="date"
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: startDate || today } }}
                     error={Boolean(errors.end_date)}
@@ -227,8 +229,8 @@ export function CreateBlock() {
               {rangeOk && (
                 <Typography variant="body2" color={dates.length > 0 ? 'text.secondary' : '#d32f2f'}>
                   {dates.length === 0
-                    ? 'Ninguna fecha del rango cae en los días marcados'
-                    : `Se van a crear ${dates.length} bloqueos: ` +
+                    ? t('common:range.noDates')
+                    : `${t('form.preview', { count: dates.length })} ` +
                       (dates.length <= 6
                         ? dates.map(shortDate).join(', ')
                         : `${dates.slice(0, 3).map(shortDate).join(', ')} ... ${shortDate(dates[dates.length - 1])}`)}
@@ -241,7 +243,7 @@ export function CreateBlock() {
               <Controller
                 name="start_time"
                 control={control}
-                render={({ field }) => <SelectHour field={field} id="start_time" label="Hora inicial" />}
+                render={({ field }) => <SelectHour field={field} id="start_time" label={t('common:range.startTime')} />}
               />
               <FormHelperText sx={{ color: '#d32f2f' }}>
                 {errors.start_time ? errors.start_time.message : ' '}
@@ -253,7 +255,7 @@ export function CreateBlock() {
               <Controller
                 name="end_time"
                 control={control}
-                render={({ field }) => <SelectHour field={field} id="end_time" label="Hora final" />}
+                render={({ field }) => <SelectHour field={field} id="end_time" label={t('common:range.endTime')} />}
               />
               <FormHelperText sx={{ color: '#d32f2f' }}>
                 {errors.end_time ? errors.end_time.message : ' '}
@@ -269,7 +271,7 @@ export function CreateBlock() {
                   <TextField
                     {...field}
                     id="reason"
-                    label="Motivo (opcional)"
+                    label={t('fields.reasonOptional')}
                     error={Boolean(errors.reason)}
                     helperText={errors.reason ? errors.reason.message : ' '}
                   />
@@ -279,10 +281,10 @@ export function CreateBlock() {
           </Grid>
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
-              Guardar
+              {t('common:actions.save')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/block-table')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

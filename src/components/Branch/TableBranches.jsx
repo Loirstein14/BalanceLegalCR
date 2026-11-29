@@ -19,9 +19,11 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import BranchService from '../../services/BranchService';
+import { useTranslation } from 'react-i18next';
 
 //tabla de sucursales
 export default function TableBranches() {
+  const { t } = useTranslation('branch');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -41,8 +43,8 @@ export default function TableBranches() {
       });
   }, []);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   const rows = data ?? [];
 
@@ -51,21 +53,21 @@ export default function TableBranches() {
       <Paper sx={{ width: '100%', mb: 2 }}>
         <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, py: 1 }}>
           <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
-            Mantenimiento de Sucursales
+            {t('table.title')}
           </Typography>
           <Button component={Link} to="/branch/create" variant="contained" startIcon={<AddIcon />}>
-            Nueva sucursal
+            {t('table.new')}
           </Button>
         </Toolbar>
         <TableContainer>
           <Table sx={{ minWidth: 650 }}>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 'bold' }}>Sucursal</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Teléfono</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Correo</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }} align="center">Encargados</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }} align="center">Acciones</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.branch')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.phone')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.email')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }} align="center">{t('fields.managers')}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }} align="center">{t('common:table.actions')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -84,12 +86,12 @@ export default function TableBranches() {
                     />
                   </TableCell>
                   <TableCell align="center">
-                    <Tooltip title="Ver detalle">
+                    <Tooltip title={t('common:actions.viewDetail')}>
                       <IconButton component={Link} to={`/branch/${row.id}`} color="primary">
                         <VisibilityIcon />
                       </IconButton>
                     </Tooltip>
-                    <Tooltip title="Modificar">
+                    <Tooltip title={t('common:actions.edit')}>
                       <IconButton component={Link} to={`/branch/update/${row.id}`} color="primary">
                         <EditIcon />
                       </IconButton>
@@ -111,8 +113,8 @@ export default function TableBranches() {
             setRowsPerPage(parseInt(e.target.value, 10));
             setPage(0);
           }}
-          labelRowsPerPage="Filas por página"
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
+          labelRowsPerPage={t('common:table.rowsPerPage')}
+          labelDisplayedRows={({ from, to, count }) => t('common:table.displayedRows', { from, to, count })}
         />
       </Paper>
     </Box>

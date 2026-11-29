@@ -12,6 +12,8 @@ import Tooltip from '@mui/material/Tooltip';
 import { Info } from '@mui/icons-material';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 
 ListCardProducts.propTypes = {
   data: PropTypes.array,
@@ -19,6 +21,7 @@ ListCardProducts.propTypes = {
 
 //productos en tarjetas
 export function ListCardProducts({ data }) {
+  const { t } = useTranslation('product');
   //url de las imágenes que están en el API
   const BASE_URL = import.meta.env.VITE_BASE_URL + 'uploads';
 
@@ -34,7 +37,7 @@ export function ListCardProducts({ data }) {
                   color: (theme) => theme.palette.common.white,
                 }}
                 title={item.name}
-                subheader={item.category}
+                subheader={t(`categories.${item.category_id}`, { defaultValue: item.category })}
                 slotProps={{ subheader: { sx: { color: 'grey.300' } } }}
               />
               <CardMedia
@@ -45,15 +48,15 @@ export function ListCardProducts({ data }) {
               />
               <CardContent sx={{ flexGrow: 1 }}>
                 <Typography variant="h6" align="right">
-                  ₡{Number(item.price).toLocaleString('es-CR')}
+                  {money(item.price)}
                 </Typography>
               </CardContent>
               <CardActions disableSpacing>
-                <Tooltip title="Ver detalle">
+                <Tooltip title={t('common:actions.viewDetail')}>
                   <IconButton
                     component={Link}
                     to={`/product/${item.id}`}
-                    aria-label="Detalle"
+                    aria-label={t('common:actions.detail')}
                     sx={{ ml: 'auto' }}
                   >
                     <Info />
@@ -65,4 +68,4 @@ export function ListCardProducts({ data }) {
         ))}
     </Grid>
   );
-}
+}

@@ -12,15 +12,17 @@ import EventNoteIcon from '@mui/icons-material/EventNote';
 import { Link } from 'react-router-dom';
 import fotoLocal from '../../assets/balance-legal-local.jpg';
 import logoBlanco from '../../assets/logo-balance-legal-blanco.png';
+import { useTranslation } from 'react-i18next';
 
-//accesos rápidos a las secciones
+//accesos rápidos a las secciones con la llave del texto
 const sections = [
-  { title: 'Productos', text: 'Certificaciones, copias certificadas y libros legales.', link: '/product', icon: <InventoryIcon fontSize="large" /> },
-  { title: 'Facturas', text: 'Historial de facturas con su detalle y totales.', link: '/invoice', icon: <ReceiptLongIcon fontSize="large" /> },
-  { title: 'Reservas', text: 'Citas de la sucursal con su estado y detalle.', link: '/appointment', icon: <EventNoteIcon fontSize="large" /> },
+  { key: 'products', link: '/product', icon: <InventoryIcon fontSize="large" /> },
+  { key: 'invoices', link: '/invoice', icon: <ReceiptLongIcon fontSize="large" /> },
+  { key: 'appointments', link: '/appointment', icon: <EventNoteIcon fontSize="large" /> },
 ];
 
 export function Home() {
+  const { t } = useTranslation('home');
   return (
     //fondo con la foto del local desenfocada
     <Box
@@ -59,27 +61,26 @@ export function Home() {
       />
       <Container sx={{ py: 6, position: 'relative' }} maxWidth="md">
         <Box sx={{ textAlign: 'center', mb: 5 }}>
-          <Box component="img" src={logoBlanco} alt="Logo Balance Legal CR" sx={{ width: 140, height: 140, filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6))' }} />
+          <Box component="img" src={logoBlanco} alt={t('common:logoAlt')} sx={{ width: 140, height: 140, filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6))' }} />
           <Typography component="h1" variant="h3" gutterBottom sx={{ fontWeight: 'bold', color: 'common.white', textShadow: '0 2px 4px rgba(0, 0, 0, 0.9), 0 4px 16px rgba(0, 0, 0, 0.8)' }}>
             Balance Legal CR
           </Typography>
           <Typography variant="h6" sx={{ color: 'grey.100', textShadow: '0 1px 3px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.8)' }}>
-            Servicios legales y notariales con atención personalizada. Reserve su cita con el
-            abogado de su preferencia y consulte nuestros productos.
+            {t('intro')}
           </Typography>
         </Box>
         <Grid container spacing={3}>
           {sections.map((item) => (
-            <Grid size={{ xs: 12, sm: 4 }} key={item.title}>
+            <Grid size={{ xs: 12, sm: 4 }} key={item.key}>
               <Card sx={{ height: '100%', backgroundColor: 'rgba(255, 255, 255, 0.92)' }}>
                 <CardActionArea component={Link} to={item.link} sx={{ height: '100%' }}>
                   <CardContent sx={{ textAlign: 'center' }}>
                     <Box sx={{ color: 'primary.main' }}>{item.icon}</Box>
                     <Typography variant="h6" gutterBottom>
-                      {item.title}
+                      {t(`sections.${item.key}.title`)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      {item.text}
+                      {t(`sections.${item.key}.text`)}
                     </Typography>
                   </CardContent>
                 </CardActionArea>

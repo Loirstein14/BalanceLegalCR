@@ -20,6 +20,7 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import EmailIcon from '@mui/icons-material/Email';
 import PersonIcon from '@mui/icons-material/Person';
 import BranchService from '../../services/BranchService';
+import { useTranslation } from 'react-i18next';
 
 //fila del detalle con ícono y texto
 function InfoRow({ icon, children }) {
@@ -40,6 +41,7 @@ InfoRow.propTypes = {
 export function DetailBranch() {
   const routeParams = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation('branch');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -57,8 +59,8 @@ export function DetailBranch() {
       });
   }, [routeParams.id]);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
     <Container component="main" sx={{ mt: 4, mb: 2 }}>
@@ -79,11 +81,11 @@ export function DetailBranch() {
           <Grid size={{ xs: 12, md: 5 }}>
             <Paper variant="outlined" sx={{ p: 2 }}>
               <Typography variant="h6" gutterBottom>
-                Encargados ({data.managers.length})
+                {t('detail.managers', { count: data.managers.length })}
               </Typography>
               {data.managers.length === 0 ? (
                 <Typography variant="body2" color="text.secondary">
-                  Esta sucursal todavía no tiene encargados asignados.
+                  {t('detail.noManagers')}
                 </Typography>
               ) : (
                 <List dense>
@@ -105,10 +107,10 @@ export function DetailBranch() {
       )}
       <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center', gap: 2 }}>
         <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/branch-table')}>
-          Regresar
+          {t('common:actions.back')}
         </Button>
         <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/branch/update/${routeParams.id}`}>
-          Modificar
+          {t('common:actions.edit')}
         </Button>
       </Box>
     </Container>

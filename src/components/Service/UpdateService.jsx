@@ -11,12 +11,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import ServiceService from '../../services/ServiceService';
+import { useTranslation } from 'react-i18next';
 import ImageService from '../../services/ImageService';
 import { SelectModality } from './Form/SelectModality';
 import { SelectDuration } from './Form/SelectDuration';
 
 export function UpdateService() {
   const navigate = useNavigate();
+  const { t } = useTranslation('service');
   const routeParams = useParams();
   const id = routeParams.id || null;
   //url de las imágenes que están en el API
@@ -52,25 +54,25 @@ export function UpdateService() {
   const serviceSchema = yup.object({
     name: yup
       .string()
-      .required('El nombre es requerido')
-      .min(3, 'El nombre debe tener al menos 3 caracteres')
-      .max(120, 'El nombre puede tener máximo 120 caracteres'),
+      .required(t('validation.nameRequired'))
+      .min(3, t('validation.nameMin'))
+      .max(120, t('validation.nameMax')),
     description: yup
       .string()
-      .required('La descripción es requerida')
-      .min(10, 'La descripción debe tener al menos 10 caracteres'),
+      .required(t('validation.descriptionRequired'))
+      .min(10, t('validation.descriptionMin')),
     price: yup
       .number()
-      .typeError('Solo acepta números')
-      .required('El precio es requerido')
-      .positive('El precio debe ser mayor a 0'),
+      .typeError(t('common:validation.number'))
+      .required(t('validation.priceRequired'))
+      .positive(t('validation.pricePositive')),
     duration_minutes: yup
       .number()
-      .typeError('Seleccione la duración')
-      .required('La duración es requerida')
-      .oneOf([60, 120], 'La duración debe ser de 1 o 2 horas'),
-    modality: yup.string().required('La modalidad es requerida'),
-    requirements: yup.string().max(500, 'Los requisitos pueden tener máximo 500 caracteres'),
+      .typeError(t('validation.durationSelect'))
+      .required(t('validation.durationRequired'))
+      .oneOf([60, 120], t('validation.durationOneOf')),
+    modality: yup.string().required(t('validation.modalityRequired')),
+    requirements: yup.string().max(500, t('validation.requirementsMax')),
   });
   const {
     control,
@@ -115,7 +117,7 @@ export function UpdateService() {
       .catch((error) => {
         console.log(error);
         //si falla la imagen se queda en el form
-        toast.error(typeof error.response?.data === 'string' ? error.response.data : 'No se pudo subir la imagen');
+        toast.error(typeof error.response?.data === 'string' ? error.response.data : t('messages.imageError'));
       });
   };
 
@@ -127,7 +129,7 @@ export function UpdateService() {
       ServiceService.updateService(DataForm)
         .then((response) => {
           if (response.data != null) {
-            toast.success(`Servicio actualizado #${response.data.id} - ${response.data.name}`, {
+            toast.success(t('messages.updated', { id: response.data.id, name: response.data.name }), {
               duration: 4000,
               position: 'top-center',
             });
@@ -140,7 +142,7 @@ export function UpdateService() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo actualizar el servicio',
+              : t('messages.updateError'),
           );
         });
     } catch (error) {
@@ -148,14 +150,14 @@ export function UpdateService() {
     }
   };
 
-  if (error) return <p>Error: {error.message}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
             <Typography variant="h5" gutterBottom>
-              Actualizar Servicio
+              {t('form.updateTitle')}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 8 }}>
@@ -167,7 +169,7 @@ export function UpdateService() {
                   <TextField
                     {...field}
                     id="name"
-                    label="Nombre"
+                    label={t('fields.name')}
                     error={Boolean(errors.name)}
                     helperText={errors.name ? errors.name.message : ' '}
                   />
@@ -184,7 +186,7 @@ export function UpdateService() {
                   <TextField
                     {...field}
                     id="price"
-                    label="Precio (₡)"
+                    label={t('fields.priceColones')}
                     error={Boolean(errors.price)}
                     helperText={errors.price ? errors.price.message : ' '}
                   />
@@ -201,7 +203,7 @@ export function UpdateService() {
                   <TextField
                     {...field}
                     id="description"
-                    label="Descripción"
+                    label={t('fields.description')}
                     multiline
                     rows={3}
                     error={Boolean(errors.description)}
@@ -244,7 +246,7 @@ export function UpdateService() {
                   <TextField
                     {...field}
                     id="requirements"
-                    label="Requisitos (opcional)"
+                    label={t('fields.requirementsOptional')}
                     multiline
                     rows={2}
                     error={Boolean(errors.requirements)}
@@ -257,17 +259,17 @@ export function UpdateService() {
           <Grid size={12}>
             {/* imagen opcional */}
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
-              <Typography variant="subtitle1">Imagen (JPG, PNG o GIF, máximo 2 MB)</Typography>
+              <Typography variant="subtitle1">{t('product:fields.image')}</Typography>
               <input type="file" accept="image/*" onChange={handleChange} />
             </FormControl>
-            {fileURL && <img src={fileURL} width={300} alt="Imagen del servicio" />}
+            {fileURL && <img src={fileURL} width={300} alt={t('form.image')} />}
           </Grid>
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
-              Guardar
+              {t('common:actions.save')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/service-table')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

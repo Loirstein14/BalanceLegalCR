@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "reason": "Motivo",
+    "reasonOptional": "Motivo (opcional)"
+  },
+  "table": {
+    "title": "Mantenimiento de Bloqueos",
+    "new": "Nuevo bloqueo",
+    "empty": "No hay bloqueos registrados"
+  },
+  "detail": {
+    "title": "Bloqueo de horario",
+    "noReason": "Sin motivo",
+    "createdBy": "Registrado por {{name}}"
+  },
+  "form": {
+    "createTitle": "Crear Bloqueos por rango de fechas",
+    "updateTitle": "Actualizar Bloqueo",
+    "preview_one": "Se va a crear {{count}} bloqueo:",
+    "preview_other": "Se van a crear {{count}} bloqueos:"
+  },
+  "validation": {
+    "reasonMax": "El motivo puede tener máximo 150 caracteres"
+  },
+  "messages": {
+    "createdOne": "Bloqueo creado - {{branch}} {{date}} de {{start}} a {{end}}",
+    "createdMany": "Se crearon {{count}} bloqueos - {{branch}} del {{from}} al {{to}} de {{start}} a {{end}}",
+    "updated": "Bloqueo actualizado #{{id}} - {{branch}} {{date}} de {{start}} a {{end}}",
+    "createError": "No se pudo crear el bloqueo",
+    "updateError": "No se pudo actualizar el bloqueo"
+  }
+}

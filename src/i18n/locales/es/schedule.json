@@ -1,0 +1,23 @@
+{
+  "table": {
+    "title": "Mantenimiento de Horarios",
+    "new": "Nuevo horario",
+    "empty": "No hay horarios registrados"
+  },
+  "detail": {
+    "title": "Horario de atención"
+  },
+  "form": {
+    "createTitle": "Crear Horarios por rango de fechas",
+    "updateTitle": "Actualizar Horario",
+    "preview_one": "Se va a crear {{count}} horario:",
+    "preview_other": "Se van a crear {{count}} horarios:"
+  },
+  "messages": {
+    "createdOne": "Horario creado - {{branch}} {{date}} de {{start}} a {{end}}",
+    "createdMany": "Se crearon {{count}} horarios - {{branch}} del {{from}} al {{to}} de {{start}} a {{end}}",
+    "updated": "Horario actualizado #{{id}} - {{branch}} {{date}} de {{start}} a {{end}}",
+    "createError": "No se pudo crear el horario",
+    "updateError": "No se pudo actualizar el horario"
+  }
+}

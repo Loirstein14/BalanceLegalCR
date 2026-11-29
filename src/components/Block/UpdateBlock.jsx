@@ -11,12 +11,14 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import BlockService from '../../services/BlockService';
+import { useTranslation } from 'react-i18next';
 import BranchService from '../../services/BranchService';
 import { SelectBranch } from '../Schedule/Form/SelectBranch';
 import { SelectHour } from '../Schedule/Form/SelectHour';
 
 export function UpdateBlock() {
   const navigate = useNavigate();
+  const { t } = useTranslation('block');
   const routeParams = useParams();
   const id = routeParams.id || null;
   const [values, setValores] = useState(null);
@@ -47,22 +49,22 @@ export function UpdateBlock() {
   const blockSchema = yup.object({
     branch_id: yup
       .number()
-      .typeError('Seleccione una sucursal')
-      .required('La sucursal es requerida'),
+      .typeError(t('common:range.branchSelect'))
+      .required(t('common:range.branchRequired')),
     block_date: yup
       .string()
-      .required('La fecha es requerida')
+      .required(t('common:range.dateRequired'))
       //la fecha no puede ser antes de hoy
-      .test('fecha-no-pasada', 'La fecha no puede ser anterior a hoy', (value) => !value || value >= today),
-    start_time: yup.string().required('La hora inicial es requerida'),
+      .test('fecha-no-pasada', t('common:range.datePast'), (value) => !value || value >= today),
+    start_time: yup.string().required(t('common:range.startTimeRequired')),
     end_time: yup
       .string()
-      .required('La hora final es requerida')
+      .required(t('common:range.endTimeRequired'))
       //se compara con la hora inicial
-      .test('hora-final', 'La hora final debe ser mayor a la hora inicial', function (value) {
+      .test('hora-final', t('common:range.endTimeAfter'), function (value) {
         return !value || !this.parent.start_time || value > this.parent.start_time;
       }),
-    reason: yup.string().max(150, 'El motivo puede tener máximo 150 caracteres'),
+    reason: yup.string().max(150, t('validation.reasonMax')),
   });
   const {
     control,
@@ -92,7 +94,7 @@ export function UpdateBlock() {
         .then((response) => {
           if (response.data != null) {
             toast.success(
-              `Bloqueo actualizado #${response.data.id} - ${response.data.branch} ${response.data.date_text} de ${response.data.start_time} a ${response.data.end_time}`,
+              t('messages.updated', { id: response.data.id, branch: response.data.branch, date: response.data.date_text, start: response.data.start_time, end: response.data.end_time }),
               {
                 duration: 4000,
                 position: 'top-center',
@@ -107,7 +109,7 @@ export function UpdateBlock() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo actualizar el bloqueo',
+              : t('messages.updateError'),
             { duration: 6000 },
           );
         });
@@ -132,14 +134,14 @@ export function UpdateBlock() {
       });
   }, []);
 
-  if (error) return <p>Error: {error.message}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
             <Typography variant="h5" gutterBottom>
-              Actualizar Bloqueo
+              {t('form.updateTitle')}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -165,7 +167,7 @@ export function UpdateBlock() {
                   <TextField
                     {...field}
                     id="block_date"
-                    label="Fecha"
+                    label={t('common:range.date')}
                     type="date"
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today } }}
                     error={Boolean(errors.block_date)}
@@ -180,7 +182,7 @@ export function UpdateBlock() {
               <Controller
                 name="start_time"
                 control={control}
-                render={({ field }) => <SelectHour field={field} id="start_time" label="Hora inicial" />}
+                render={({ field }) => <SelectHour field={field} id="start_time" label={t('common:range.startTime')} />}
               />
               <FormHelperText sx={{ color: '#d32f2f' }}>
                 {errors.start_time ? errors.start_time.message : ' '}
@@ -192,7 +194,7 @@ export function UpdateBlock() {
               <Controller
                 name="end_time"
                 control={control}
-                render={({ field }) => <SelectHour field={field} id="end_time" label="Hora final" />}
+                render={({ field }) => <SelectHour field={field} id="end_time" label={t('common:range.endTime')} />}
               />
               <FormHelperText sx={{ color: '#d32f2f' }}>
                 {errors.end_time ? errors.end_time.message : ' '}
@@ -208,7 +210,7 @@ export function UpdateBlock() {
                   <TextField
                     {...field}
                     id="reason"
-                    label="Motivo (opcional)"
+                    label={t('fields.reasonOptional')}
                     error={Boolean(errors.reason)}
                     helperText={errors.reason ? errors.reason.message : ' '}
                   />
@@ -218,10 +220,10 @@ export function UpdateBlock() {
           </Grid>
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
-              Guardar
+              {t('common:actions.save')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/block-table')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

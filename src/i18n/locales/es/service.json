@@ -1,0 +1,60 @@
+{
+  "catalog": {
+    "title": "Servicios",
+    "search": "Buscar por nombre",
+    "empty": "No hay servicios con ese nombre"
+  },
+  "modalities": {
+    "in_person": "Presencial",
+    "virtual": "Virtual",
+    "home": "A domicilio"
+  },
+  "inactive": "Inactivo",
+  "fields": {
+    "service": "Servicio",
+    "name": "Nombre",
+    "description": "Descripción",
+    "price": "Precio",
+    "priceColones": "Precio (₡)",
+    "duration": "Duración",
+    "modality": "Modalidad",
+    "requirements": "Requisitos",
+    "requirementsOptional": "Requisitos (opcional)",
+    "branches": "Sucursales"
+  },
+  "detail": {
+    "noRequirements": "No requiere documentos",
+    "noBranches": "Aún no se ofrece en ninguna sucursal"
+  },
+  "table": {
+    "title": "Mantenimiento de Servicios",
+    "new": "Nuevo servicio",
+    "empty": "No hay servicios que coincidan con la búsqueda"
+  },
+  "form": {
+    "createTitle": "Crear Servicio",
+    "updateTitle": "Actualizar Servicio",
+    "image": "Imagen del servicio"
+  },
+  "validation": {
+    "nameRequired": "El nombre es requerido",
+    "nameMin": "El nombre debe tener al menos 3 caracteres",
+    "nameMax": "El nombre puede tener máximo 120 caracteres",
+    "descriptionRequired": "La descripción es requerida",
+    "descriptionMin": "La descripción debe tener al menos 10 caracteres",
+    "priceRequired": "El precio es requerido",
+    "pricePositive": "El precio debe ser mayor a 0",
+    "durationSelect": "Seleccione la duración",
+    "durationRequired": "La duración es requerida",
+    "durationOneOf": "La duración debe ser de 1 o 2 horas",
+    "modalityRequired": "La modalidad es requerida",
+    "requirementsMax": "Los requisitos pueden tener máximo 500 caracteres"
+  },
+  "messages": {
+    "created": "Servicio creado #{{id}} - {{name}}",
+    "updated": "Servicio actualizado #{{id}} - {{name}}",
+    "createError": "No se pudo crear el servicio",
+    "updateError": "No se pudo actualizar el servicio",
+    "imageError": "No se pudo subir la imagen"
+  }
+}

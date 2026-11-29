@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "reason": "Reason",
+    "reasonOptional": "Reason (optional)"
+  },
+  "table": {
+    "title": "Block Maintenance",
+    "new": "New block",
+    "empty": "No blocks registered"
+  },
+  "detail": {
+    "title": "Time block",
+    "noReason": "No reason",
+    "createdBy": "Registered by {{name}}"
+  },
+  "form": {
+    "createTitle": "Create Blocks by Date Range",
+    "updateTitle": "Update Block",
+    "preview_one": "{{count}} block will be created:",
+    "preview_other": "{{count}} blocks will be created:"
+  },
+  "validation": {
+    "reasonMax": "Reason can be at most 150 characters"
+  },
+  "messages": {
+    "createdOne": "Block created - {{branch}} {{date}} from {{start}} to {{end}}",
+    "createdMany": "{{count}} blocks created - {{branch}} from {{from}} to {{to}}, {{start}} to {{end}}",
+    "updated": "Block updated #{{id}} - {{branch}} {{date}} from {{start}} to {{end}}",
+    "createError": "Could not create the block",
+    "updateError": "Could not update the block"
+  }
+}

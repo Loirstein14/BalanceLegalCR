@@ -1,0 +1,60 @@
+{
+  "catalog": {
+    "title": "Services",
+    "search": "Search by name",
+    "empty": "No services match that name"
+  },
+  "modalities": {
+    "in_person": "In person",
+    "virtual": "Virtual",
+    "home": "At home"
+  },
+  "inactive": "Inactive",
+  "fields": {
+    "service": "Service",
+    "name": "Name",
+    "description": "Description",
+    "price": "Price",
+    "priceColones": "Price (₡)",
+    "duration": "Duration",
+    "modality": "Modality",
+    "requirements": "Requirements",
+    "requirementsOptional": "Requirements (optional)",
+    "branches": "Branches"
+  },
+  "detail": {
+    "noRequirements": "No documents required",
+    "noBranches": "Not offered at any branch yet"
+  },
+  "table": {
+    "title": "Service Maintenance",
+    "new": "New service",
+    "empty": "No services match the search"
+  },
+  "form": {
+    "createTitle": "Create Service",
+    "updateTitle": "Update Service",
+    "image": "Service image"
+  },
+  "validation": {
+    "nameRequired": "Name is required",
+    "nameMin": "Name must be at least 3 characters",
+    "nameMax": "Name can be at most 120 characters",
+    "descriptionRequired": "Description is required",
+    "descriptionMin": "Description must be at least 10 characters",
+    "priceRequired": "Price is required",
+    "pricePositive": "Price must be greater than 0",
+    "durationSelect": "Select the duration",
+    "durationRequired": "Duration is required",
+    "durationOneOf": "Duration must be 1 or 2 hours",
+    "modalityRequired": "Modality is required",
+    "requirementsMax": "Requirements can be at most 500 characters"
+  },
+  "messages": {
+    "created": "Service created #{{id}} - {{name}}",
+    "updated": "Service updated #{{id}} - {{name}}",
+    "createError": "Could not create the service",
+    "updateError": "Could not update the service",
+    "imageError": "Could not upload the image"
+  }
+}

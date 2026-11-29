@@ -11,9 +11,12 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ProductService from '../../services/ProductService';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 
 //detalle de un producto
 export function DetailProduct() {
+  const { t } = useTranslation('product');
   const routeParams = useParams();
   const navigate = useNavigate();
   //url de las imágenes que están en el API
@@ -37,8 +40,8 @@ export function DetailProduct() {
       });
   }, [routeParams.id]);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
     <Container component="main" sx={{ mt: 4, mb: 2 }}>
@@ -64,10 +67,10 @@ export function DetailProduct() {
               {data.name}
             </Typography>
             <Typography variant="subtitle1" color="text.secondary" gutterBottom>
-              {data.category}
+              {t(`categories.${data.category_id}`, { defaultValue: data.category })}
             </Typography>
             <Typography variant="h5" color="secondary" gutterBottom>
-              ₡{Number(data.price).toLocaleString('es-CR')}
+              {money(data.price)}
             </Typography>
             <Divider sx={{ my: 2 }} />
             <Typography variant="body1" sx={{ mb: 2 }}>
@@ -75,15 +78,15 @@ export function DetailProduct() {
             </Typography>
             <Typography variant="subtitle1">
               <Box component="span" sx={{ fontWeight: 'bold' }}>
-                Formato de entrega:
+                {t('fields.deliveryFormat')}:
               </Box>{' '}
-              {data.delivery_format}
+              {t(`deliveryFormats.${data.delivery_format_code}`)}
             </Typography>
             <Typography variant="subtitle1">
               <Box component="span" sx={{ fontWeight: 'bold' }}>
-                Tiempo de entrega:
+                {t('fields.deliveryTime')}:
               </Box>{' '}
-              {data.delivery_days} día(s) hábil(es)
+              {t('detail.businessDays', { count: Number(data.delivery_days) })}
             </Typography>
           </Grid>
         </Grid>
@@ -95,11 +98,11 @@ export function DetailProduct() {
           startIcon={<ArrowBackIcon />}
           onClick={() => navigate(-1)}
         >
-          Regresar
+          {t('common:actions.back')}
         </Button>
         {/* con el login este botón solo le sale al encargado y al admin */}
         <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/product/update/${routeParams.id}`}>
-          Modificar
+          {t('common:actions.edit')}
         </Button>
       </Box>
     </Container>

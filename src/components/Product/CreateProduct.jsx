@@ -11,6 +11,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import ProductService from '../../services/ProductService';
+import { useTranslation } from 'react-i18next';
 import CategoryService from '../../services/CategoryService';
 import ImageService from '../../services/ImageService';
 import { SelectCategory } from './Form/SelectCategory';
@@ -18,34 +19,35 @@ import { SelectDeliveryFormat } from './Form/SelectDeliveryFormat';
 
 export function CreateProduct() {
   const navigate = useNavigate();
+  const { t } = useTranslation('product');
   //validaciones
   const productSchema = yup.object({
     name: yup
       .string()
-      .required('El nombre es requerido')
-      .min(3, 'El nombre debe tener al menos 3 caracteres')
-      .max(120, 'El nombre puede tener máximo 120 caracteres'),
+      .required(t('validation.nameRequired'))
+      .min(3, t('validation.nameMin'))
+      .max(120, t('validation.nameMax')),
     description: yup
       .string()
-      .required('La descripción es requerida')
-      .min(10, 'La descripción debe tener al menos 10 caracteres'),
+      .required(t('validation.descriptionRequired'))
+      .min(10, t('validation.descriptionMin')),
     price: yup
       .number()
-      .typeError('Solo acepta números')
-      .required('El precio es requerido')
-      .positive('El precio debe ser mayor a 0'),
+      .typeError(t('common:validation.number'))
+      .required(t('validation.priceRequired'))
+      .positive(t('validation.pricePositive')),
     category_id: yup
       .number()
-      .typeError('Seleccione una categoría')
-      .required('La categoría es requerida'),
-    delivery_format: yup.string().required('El formato de entrega es requerido'),
+      .typeError(t('validation.categorySelect'))
+      .required(t('validation.categoryRequired')),
+    delivery_format: yup.string().required(t('validation.deliveryFormatRequired')),
     delivery_days: yup
       .number()
-      .typeError('Solo acepta números')
-      .required('El tiempo de entrega es requerido')
-      .integer('Solo acepta números enteros')
-      .min(0, 'No puede ser negativo')
-      .max(30, 'Máximo 30 días hábiles'),
+      .typeError(t('common:validation.number'))
+      .required(t('validation.deliveryDaysRequired'))
+      .integer(t('common:validation.integer'))
+      .min(0, t('common:validation.notNegative'))
+      .max(30, t('validation.deliveryDaysMax')),
   });
   const {
     control,
@@ -89,7 +91,7 @@ export function CreateProduct() {
       .catch((error) => {
         console.log(error);
         //si falla la imagen se manda a editar
-        toast.error(typeof error.response?.data === 'string' ? error.response.data : 'No se pudo subir la imagen');
+        toast.error(typeof error.response?.data === 'string' ? error.response.data : t('messages.imageError'));
         navigate(`/product/update/${idProduct}`);
       });
   };
@@ -101,7 +103,7 @@ export function CreateProduct() {
       ProductService.createProduct(DataForm)
         .then((response) => {
           if (response.data != null) {
-            toast.success(`Producto creado #${response.data.id} - ${response.data.name}`, {
+            toast.success(t('messages.created', { id: response.data.id, name: response.data.name }), {
               duration: 4000,
               position: 'top-center',
             });
@@ -114,7 +116,7 @@ export function CreateProduct() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo crear el producto',
+              : t('messages.createError'),
           );
         });
     } catch (error) {
@@ -138,14 +140,14 @@ export function CreateProduct() {
       });
   }, []);
 
-  if (error) return <p>Error: {error.message}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
             <Typography variant="h5" gutterBottom>
-              Crear Producto
+              {t('form.createTitle')}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 8 }}>
@@ -157,7 +159,7 @@ export function CreateProduct() {
                   <TextField
                     {...field}
                     id="name"
-                    label="Nombre"
+                    label={t('fields.name')}
                     error={Boolean(errors.name)}
                     helperText={errors.name ? errors.name.message : ' '}
                   />
@@ -174,7 +176,7 @@ export function CreateProduct() {
                   <TextField
                     {...field}
                     id="price"
-                    label="Precio (₡)"
+                    label={t('fields.priceColones')}
                     error={Boolean(errors.price)}
                     helperText={errors.price ? errors.price.message : ' '}
                   />
@@ -191,7 +193,7 @@ export function CreateProduct() {
                   <TextField
                     {...field}
                     id="description"
-                    label="Descripción"
+                    label={t('fields.description')}
                     multiline
                     rows={3}
                     error={Boolean(errors.description)}
@@ -236,7 +238,7 @@ export function CreateProduct() {
                   <TextField
                     {...field}
                     id="delivery_days"
-                    label="Tiempo de entrega (días hábiles)"
+                    label={t('fields.deliveryDays')}
                     error={Boolean(errors.delivery_days)}
                     helperText={errors.delivery_days ? errors.delivery_days.message : ' '}
                   />
@@ -247,17 +249,17 @@ export function CreateProduct() {
           <Grid size={12}>
             {/* imagen opcional */}
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
-              <Typography variant="subtitle1">Imagen (JPG, PNG o GIF, máximo 2 MB)</Typography>
+              <Typography variant="subtitle1">{t('fields.image')}</Typography>
               <input type="file" accept="image/*" onChange={handleChange} />
             </FormControl>
-            {fileURL && <img src={fileURL} width={300} alt="Vista previa" />}
+            {fileURL && <img src={fileURL} width={300} alt={t('form.preview')} />}
           </Grid>
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
-              Guardar
+              {t('common:actions.save')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/product-table')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

@@ -10,7 +10,7 @@ class AppointmentAnswerModel
     public function getByAppointment($idAppointment)
     {
         try {
-            $vSql = "SELECT q.id, q.question_text AS question, aa.answer_text AS answer
+            $vSql = "SELECT q.id, q.id AS question_id, q.question_text AS question, aa.answer_text AS answer
                      FROM appointment_answers aa, booking_questions q
                      WHERE aa.question_id = q.id
                        AND aa.appointment_id = ?

@@ -43,7 +43,7 @@ class invoice
                 //el impuesto lo ocupa react para los totales en tiempo real
                 $result->tax_rate = $invoiceM->getTaxRate();
             }
-            $response->toJSON($result, "No se encontró el encargado");
+            $response->toJSON($result, Lang::get('manager.notFound'));
         } catch (Exception $e) {
             handleException($e);
         }
@@ -86,7 +86,7 @@ class invoice
             //tiene que ser proforma y de la sucursal del encargado
             $proforma = empty($inputJSON->id) ? null : $invoiceM->get($inputJSON->id);
             if (empty($proforma) || $proforma->status_id != 1 || $proforma->branch_id != $manager->branch_id) {
-                $response->toJSON(null, "La factura no existe, ya fue facturada o no es de su sucursal");
+                $response->toJSON(null, Lang::get('invoice.notEditable'));
                 return;
             }
             //el cliente es el de la proforma y no se cambia
@@ -123,7 +123,7 @@ class invoice
             //tiene que estar facturada y ser de la sucursal del encargado
             $invoice = empty($inputJSON->id) ? null : $invoiceM->get($inputJSON->id);
             if (empty($invoice) || $invoice->status_id != 2 || $invoice->branch_id != $manager->branch_id) {
-                $response->toJSON(null, "Solo se puede anular una factura Facturado de su sucursal");
+                $response->toJSON(null, Lang::get('invoice.voidOnly'));
                 return;
             }
             $result = $invoiceM->cancel($invoice->id);
@@ -152,10 +152,10 @@ class invoice
         $productM = new ProductModel();
         $serviceM = new ServiceModel();
         if (empty($objeto->client_id) || empty($userM->getCustomer($objeto->client_id))) {
-            return "Seleccione un cliente válido";
+            return Lang::get('invoice.clientInvalid');
         }
         if (count($objeto->items) == 0) {
-            return "La factura debe tener al menos un producto o servicio";
+            return Lang::get('invoice.itemsMin');
         }
         //ojo si no hay filas executeSQL devuelve null
         $products = $productM->all() ?: [];
@@ -166,12 +166,12 @@ class invoice
             $esServicio = !empty($item->service_id);
             //cada línea es un producto o un servicio
             if ($esProducto == $esServicio) {
-                return "Cada línea debe tener un producto o un servicio";
+                return Lang::get('invoice.lineItem');
             }
             //cantidad entera de 1 a 999
             if (!isset($item->quantity) || !ctype_digit((string) $item->quantity)
                 || $item->quantity < 1 || $item->quantity > 999) {
-                return "La cantidad debe ser un número entero entre 1 y 999";
+                return Lang::get('invoice.quantity');
             }
             //que exista y se pueda vender
             $existe = false;
@@ -182,13 +182,13 @@ class invoice
             }
             if (!$existe) {
                 return $esProducto
-                    ? "Uno de los productos no existe o no está activo"
-                    : "Uno de los servicios no existe o no se ofrece en esta sucursal";
+                    ? Lang::get('invoice.productInvalid')
+                    : Lang::get('invoice.serviceInvalid');
             }
             //sin repetidos mejor se sube la cantidad
             $clave = ($esProducto ? 'P' : 'S') . ($esProducto ? $item->product_id : $item->service_id);
             if (in_array($clave, $usados)) {
-                return "Hay un producto o servicio repetido; aumente la cantidad en una sola línea";
+                return Lang::get('invoice.repeated');
             }
             $usados[] = $clave;
         }

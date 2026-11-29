@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import AppointmentService from '../../services/AppointmentService';
+import { useTranslation } from 'react-i18next';
 import UserService from '../../services/UserService';
 import ServiceService from '../../services/ServiceService';
 import QuestionService from '../../services/QuestionService';
@@ -28,20 +29,21 @@ import { SelectAvailableHour } from './Form/SelectAvailableHour';
 //registrar reserva del encargado
 export function CreateAppointment() {
   const navigate = useNavigate();
+  const { t } = useTranslation('appointment');
   //fecha de hoy en los dos formatos
   const today = format(new Date(), 'yyyy-MM-dd');
-  const todayText = format(new Date(), 'dd/MM/yyyy');
+  const todayText = format(new Date(), t('common:dateFormat'));
 
   //validaciones
   const appointmentSchema = yup.object({
-    client_id: yup.number().typeError('Seleccione un cliente').required('El cliente es requerido'),
-    service_id: yup.number().typeError('Seleccione un servicio').required('El servicio es requerido'),
+    client_id: yup.number().typeError(t('validation.clientSelect')).required(t('validation.clientRequired')),
+    service_id: yup.number().typeError(t('validation.serviceSelect')).required(t('validation.serviceRequired')),
     date: yup
       .string()
-      .required('La fecha es requerida')
+      .required(t('common:range.dateRequired'))
       //la fecha no puede ser antes de hoy
-      .test('fecha-no-pasada', 'La fecha no puede ser anterior a hoy', (value) => !value || value >= today),
-    start_time: yup.string().required('Seleccione la hora'),
+      .test('fecha-no-pasada', t('common:range.datePast'), (value) => !value || value >= today),
+    start_time: yup.string().required(t('validation.timeRequired')),
     //las reglas dependen del tipo de pregunta
     answers: yup.array().of(
       yup.object({
@@ -51,11 +53,11 @@ export function CreateAppointment() {
           .when(['answer_type', 'is_required'], ([answerType, isRequired], schema) => {
             let regla = schema;
             if (isRequired) {
-              regla = regla.required('Esta pregunta es obligatoria');
+              regla = regla.required(t('validation.answerRequired'));
             }
             if (answerType === 'number') {
               regla = regla.matches(/^\d+$/, {
-                message: 'Digite solo números enteros',
+                message: t('validation.answerNumber'),
                 excludeEmptyString: true,
               });
             }
@@ -179,7 +181,7 @@ export function CreateAppointment() {
         if (active) {
           setHours([]);
           setHoursMessage(
-            typeof error.response?.data === 'string' ? error.response.data : 'No se pudieron cargar las horas',
+            typeof error.response?.data === 'string' ? error.response.data : t('messages.hoursError'),
           );
         }
       });
@@ -207,7 +209,13 @@ export function CreateAppointment() {
         .then((response) => {
           if (response.data != null) {
             toast.success(
-              `Reserva #${response.data.id} registrada para ${response.data.client} el ${response.data.appointment_date} de ${response.data.time_range}. Se generó la proforma #${response.data.invoice_id}`,
+              t('messages.created', {
+                id: response.data.id,
+                client: response.data.client,
+                date: response.data.appointment_date,
+                time: response.data.time_range,
+                invoice: response.data.invoice_id,
+              }),
               {
                 duration: 5000,
                 position: 'top-center',
@@ -222,7 +230,7 @@ export function CreateAppointment() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo registrar la reserva',
+              : t('messages.createError'),
             { duration: 6000 },
           );
           //se recargan las horas por si la que escogió ya no está libre
@@ -233,16 +241,20 @@ export function CreateAppointment() {
     }
   };
 
+  //texto de la pregunta en el idioma activo y si no existe el de la BD
+  const questionText = (question) => t(`questions.${question.id}`, { defaultValue: question.question_text });
+
   //campo según el tipo de pregunta
   const answerInput = (question, index, field) => {
     const answerError = errors.answers?.[index]?.answer_text;
     if (question.answer_type === 'yes_no') {
       return (
         <>
-          <FormLabel id={`answer-${question.id}`}>{question.question_text}</FormLabel>
+          <FormLabel id={`answer-${question.id}`}>{questionText(question)}</FormLabel>
           <RadioGroup {...field} row aria-labelledby={`answer-${question.id}`}>
-            <FormControlLabel value="Sí" control={<Radio />} label="Sí" />
-            <FormControlLabel value="No" control={<Radio />} label="No" />
+            {/* el valor se guarda en español y solo cambia lo que se ve */}
+            <FormControlLabel value="Sí" control={<Radio />} label={t('common:actions.yes')} />
+            <FormControlLabel value="No" control={<Radio />} label={t('common:actions.no')} />
           </RadioGroup>
           <FormHelperText sx={{ color: '#d32f2f' }}>{answerError ? answerError.message : ' '}</FormHelperText>
         </>
@@ -252,7 +264,7 @@ export function CreateAppointment() {
       <TextField
         {...field}
         id={`answer-${question.id}`}
-        label={question.question_text}
+        label={questionText(question)}
         type={question.answer_type === 'number' ? 'number' : 'text'}
         multiline={question.answer_type === 'text'}
         minRows={question.answer_type === 'text' ? 2 : undefined}
@@ -263,19 +275,19 @@ export function CreateAppointment() {
     );
   };
 
-  if (error) return <p>Error: {error.message}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Typography variant="h5" gutterBottom sx={{ flexGrow: 1 }}>
-              Registrar Reserva
+              {t('form.title')}
             </Typography>
             {/* estado inicial con su color */}
             {status && (
               <Chip
-                label={`Estado: ${status.name}`}
+                label={t('form.status', { status: t(`common:appointmentStatus.${status.id}`, { defaultValue: status.name }) })}
                 sx={{ backgroundColor: status.color_hex, color: 'common.white', fontWeight: 'bold' }}
               />
             )}
@@ -285,7 +297,7 @@ export function CreateAppointment() {
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="branch"
-                label="Sucursal"
+                label={t('fields.branch')}
                 value={manager ? manager.branch : ''}
                 slotProps={{ input: { readOnly: true } }}
               />
@@ -295,7 +307,7 @@ export function CreateAppointment() {
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="manager"
-                label="Encargado"
+                label={t('fields.manager')}
                 value={manager ? manager.name : ''}
                 slotProps={{ input: { readOnly: true } }}
               />
@@ -305,7 +317,7 @@ export function CreateAppointment() {
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="created"
-                label="Fecha de registro"
+                label={t('fields.createdDate')}
                 value={todayText}
                 slotProps={{ input: { readOnly: true } }}
               />
@@ -346,7 +358,7 @@ export function CreateAppointment() {
                   <TextField
                     {...field}
                     id="date"
-                    label="Fecha de la cita"
+                    label={t('fields.appointmentDate')}
                     type="date"
                     slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: today } }}
                     error={Boolean(errors.date)}
@@ -374,7 +386,7 @@ export function CreateAppointment() {
                 {errors.start_time
                   ? errors.start_time.message
                   : !readyHours
-                    ? 'Escoja el servicio y la fecha para ver las horas disponibles'
+                    ? t('form.hoursHelp')
                     : hoursMessage || ' '}
               </FormHelperText>
             </FormControl>
@@ -382,7 +394,7 @@ export function CreateAppointment() {
           <Grid size={12}>
             <Divider sx={{ my: 1 }} />
             <Typography variant="h6" sx={{ m: 1 }}>
-              Preguntas del caso
+              {t('form.questions')}
             </Typography>
           </Grid>
           {questions.map((question, index) => (
@@ -398,10 +410,10 @@ export function CreateAppointment() {
           ))}
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
-              Guardar
+              {t('common:actions.save')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/appointment')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

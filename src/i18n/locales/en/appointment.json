@@ -1,0 +1,70 @@
+{
+  "fields": {
+    "client": "Client",
+    "service": "Service",
+    "status": "Status",
+    "date": "Date",
+    "time": "Time",
+    "dateTime": "Date and time",
+    "branch": "Branch",
+    "manager": "Manager",
+    "lawyer": "Lawyer",
+    "email": "Email",
+    "reminder": "Reminder",
+    "cancellationReason": "Cancellation reason",
+    "createdDate": "Registration date",
+    "appointmentDate": "Appointment date"
+  },
+  "questions": {
+    "1": "Briefly describe the reason for your consultation",
+    "2": "Have you received prior legal advice on this case?",
+    "3": "Do you have a deadline or an upcoming hearing?",
+    "4": "How many people are involved in the case?"
+  },
+  "list": {
+    "title": "Appointment History · {{branch}}",
+    "allClients": "All",
+    "new": "New appointment",
+    "empty": "No appointments match those filters"
+  },
+  "detail": {
+    "title": "Appointment #{{id}}",
+    "created": "Created on {{date}}",
+    "reminderSent": "Sent on {{date}}",
+    "reminderPending": "Pending",
+    "questions": "Booking questions"
+  },
+  "form": {
+    "title": "Book Appointment",
+    "status": "Status: {{status}}",
+    "hoursHelp": "Choose the service and the date to see the available times",
+    "questions": "Case questions"
+  },
+  "status": {
+    "title": "Change status",
+    "new": "New status",
+    "rules": "It can be cancelled up to 1 hour before, and marked Completed or No-show once the appointment has started",
+    "final": "This appointment is already {{status}} and its status cannot be changed",
+    "changed": "Appointment #{{id}} is now {{status}}",
+    "error": "Could not change the status"
+  },
+  "validation": {
+    "clientSelect": "Select a client",
+    "clientRequired": "Client is required",
+    "serviceSelect": "Select a service",
+    "serviceRequired": "Service is required",
+    "timeRequired": "Select the time",
+    "answerRequired": "This question is required",
+    "answerNumber": "Whole numbers only",
+    "statusSelect": "Select a status",
+    "statusRequired": "Status is required",
+    "reasonRequired": "Write the cancellation reason",
+    "reasonMin": "5 characters minimum",
+    "reasonMax": "255 characters maximum"
+  },
+  "messages": {
+    "created": "Appointment #{{id}} booked for {{client}} on {{date}}, {{time}}. Proforma #{{invoice}} was created",
+    "createError": "Could not book the appointment",
+    "hoursError": "Could not load the available times"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "catalog": {
+    "title": "Productos",
+    "search": "Buscar producto",
+    "empty": "No hay productos con ese nombre"
+  },
+  "categories": {
+    "1": "Certificaciones",
+    "2": "Copias certificadas",
+    "3": "Libros legales"
+  },
+  "deliveryFormats": {
+    "physical": "Físico",
+    "digital": "Digital"
+  },
+  "fields": {
+    "product": "Producto",
+    "name": "Nombre",
+    "description": "Descripción",
+    "price": "Precio",
+    "priceColones": "Precio (₡)",
+    "category": "Categoría",
+    "deliveryFormat": "Formato de entrega",
+    "deliveryTime": "Tiempo de entrega",
+    "deliveryDays": "Tiempo de entrega (días hábiles)",
+    "image": "Imagen (JPG, PNG o GIF, máximo 2 MB)"
+  },
+  "detail": {
+    "businessDays_one": "{{count}} día hábil",
+    "businessDays_other": "{{count}} días hábiles"
+  },
+  "table": {
+    "title": "Mantenimiento de Productos",
+    "new": "Nuevo producto"
+  },
+  "form": {
+    "createTitle": "Crear Producto",
+    "updateTitle": "Actualizar Producto",
+    "preview": "Vista previa",
+    "image": "Imagen del producto"
+  },
+  "validation": {
+    "nameRequired": "El nombre es requerido",
+    "nameMin": "El nombre debe tener al menos 3 caracteres",
+    "nameMax": "El nombre puede tener máximo 120 caracteres",
+    "descriptionRequired": "La descripción es requerida",
+    "descriptionMin": "La descripción debe tener al menos 10 caracteres",
+    "priceRequired": "El precio es requerido",
+    "pricePositive": "El precio debe ser mayor a 0",
+    "categorySelect": "Seleccione una categoría",
+    "categoryRequired": "La categoría es requerida",
+    "deliveryFormatRequired": "El formato de entrega es requerido",
+    "deliveryDaysRequired": "El tiempo de entrega es requerido",
+    "deliveryDaysMax": "Máximo 30 días hábiles"
+  },
+  "messages": {
+    "created": "Producto creado #{{id}} - {{name}}",
+    "updated": "Producto actualizado #{{id}} - {{name}}",
+    "createError": "No se pudo crear el producto",
+    "updateError": "No se pudo actualizar el producto",
+    "imageError": "No se pudo subir la imagen"
+  }
+}

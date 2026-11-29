@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
+import { useTranslation } from 'react-i18next';
+import { money } from '../../i18n/format';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
@@ -32,6 +34,7 @@ InfoRow.propTypes = {
 
 //detalle de un servicio
 export function DetailService() {
+  const { t } = useTranslation('service');
   const routeParams = useParams();
   const navigate = useNavigate();
   const IMG_URL = import.meta.env.VITE_BASE_URL + 'uploads';
@@ -52,8 +55,8 @@ export function DetailService() {
       });
   }, [routeParams.id]);
 
-  if (!loaded) return <p>Cargando...</p>;
-  if (error) return <p>Error: {error.message}</p>;
+  if (!loaded) return <p>{t('common:loading')}</p>;
+  if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
     <Container component="main" sx={{ mt: 4, mb: 2 }}>
@@ -73,28 +76,28 @@ export function DetailService() {
               <Typography variant="h4" component="h1" gutterBottom>
                 {data.name}
               </Typography>
-              {!data.is_active && <Chip label="Inactivo" size="small" />}
+              {!data.is_active && <Chip label={t('inactive')} size="small" />}
             </Box>
             <Typography variant="h5" color="secondary" gutterBottom>
-              ₡{Number(data.price).toLocaleString('es-CR')}
+              {money(data.price)}
             </Typography>
             <Divider sx={{ my: 2 }} />
             <Typography variant="body1" sx={{ mb: 2 }}>
               {data.description}
             </Typography>
-            <InfoRow label="Duración">{data.duration_minutes / 60} {data.duration_minutes === 60 ? 'hora' : 'horas'}</InfoRow>
-            <InfoRow label="Modalidad">{data.modality_name}</InfoRow>
-            <InfoRow label="Requisitos">{data.requirements || 'No requiere documentos'}</InfoRow>
-            <InfoRow label="Sucursales">{data.branches || 'Aún no se ofrece en ninguna sucursal'}</InfoRow>
+            <InfoRow label={t('fields.duration')}>{t('common:hours', { count: data.duration_minutes / 60 })}</InfoRow>
+            <InfoRow label={t('fields.modality')}>{t(`modalities.${data.modality}`, { defaultValue: data.modality_name })}</InfoRow>
+            <InfoRow label={t('fields.requirements')}>{data.requirements || t('detail.noRequirements')}</InfoRow>
+            <InfoRow label={t('fields.branches')}>{data.branches || t('detail.noBranches')}</InfoRow>
           </Grid>
         </Grid>
       )}
       <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center', gap: 2 }}>
         <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/service-table')}>
-          Regresar
+          {t('common:actions.back')}
         </Button>
         <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/service/update/${routeParams.id}`}>
-          Modificar
+          {t('common:actions.edit')}
         </Button>
       </Box>
     </Container>

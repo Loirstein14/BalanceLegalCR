@@ -11,35 +11,37 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import ServiceService from '../../services/ServiceService';
+import { useTranslation } from 'react-i18next';
 import ImageService from '../../services/ImageService';
 import { SelectModality } from './Form/SelectModality';
 import { SelectDuration } from './Form/SelectDuration';
 
 export function CreateService() {
   const navigate = useNavigate();
+  const { t } = useTranslation('service');
   //validaciones
   const serviceSchema = yup.object({
     name: yup
       .string()
-      .required('El nombre es requerido')
-      .min(3, 'El nombre debe tener al menos 3 caracteres')
-      .max(120, 'El nombre puede tener máximo 120 caracteres'),
+      .required(t('validation.nameRequired'))
+      .min(3, t('validation.nameMin'))
+      .max(120, t('validation.nameMax')),
     description: yup
       .string()
-      .required('La descripción es requerida')
-      .min(10, 'La descripción debe tener al menos 10 caracteres'),
+      .required(t('validation.descriptionRequired'))
+      .min(10, t('validation.descriptionMin')),
     price: yup
       .number()
-      .typeError('Solo acepta números')
-      .required('El precio es requerido')
-      .positive('El precio debe ser mayor a 0'),
+      .typeError(t('common:validation.number'))
+      .required(t('validation.priceRequired'))
+      .positive(t('validation.pricePositive')),
     duration_minutes: yup
       .number()
-      .typeError('Seleccione la duración')
-      .required('La duración es requerida')
-      .oneOf([60, 120], 'La duración debe ser de 1 o 2 horas'),
-    modality: yup.string().required('La modalidad es requerida'),
-    requirements: yup.string().max(500, 'Los requisitos pueden tener máximo 500 caracteres'),
+      .typeError(t('validation.durationSelect'))
+      .required(t('validation.durationRequired'))
+      .oneOf([60, 120], t('validation.durationOneOf')),
+    modality: yup.string().required(t('validation.modalityRequired')),
+    requirements: yup.string().max(500, t('validation.requirementsMax')),
   });
   const {
     control,
@@ -82,7 +84,7 @@ export function CreateService() {
       .catch((error) => {
         console.log(error);
         //si falla la imagen se manda a editar
-        toast.error(typeof error.response?.data === 'string' ? error.response.data : 'No se pudo subir la imagen');
+        toast.error(typeof error.response?.data === 'string' ? error.response.data : t('messages.imageError'));
         navigate(`/service/update/${idService}`);
       });
   };
@@ -94,7 +96,7 @@ export function CreateService() {
       ServiceService.createService(DataForm)
         .then((response) => {
           if (response.data != null) {
-            toast.success(`Servicio creado #${response.data.id} - ${response.data.name}`, {
+            toast.success(t('messages.created', { id: response.data.id, name: response.data.name }), {
               duration: 4000,
               position: 'top-center',
             });
@@ -107,7 +109,7 @@ export function CreateService() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo crear el servicio',
+              : t('messages.createError'),
           );
         });
     } catch (error) {
@@ -121,7 +123,7 @@ export function CreateService() {
         <Grid container spacing={1}>
           <Grid size={12}>
             <Typography variant="h5" gutterBottom>
-              Crear Servicio
+              {t('form.createTitle')}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 8 }}>
@@ -133,7 +135,7 @@ export function CreateService() {
                   <TextField
                     {...field}
                     id="name"
-                    label="Nombre"
+                    label={t('fields.name')}
                     error={Boolean(errors.name)}
                     helperText={errors.name ? errors.name.message : ' '}
                   />
@@ -150,7 +152,7 @@ export function CreateService() {
                   <TextField
                     {...field}
                     id="price"
-                    label="Precio (₡)"
+                    label={t('fields.priceColones')}
                     error={Boolean(errors.price)}
                     helperText={errors.price ? errors.price.message : ' '}
                   />
@@ -167,7 +169,7 @@ export function CreateService() {
                   <TextField
                     {...field}
                     id="description"
-                    label="Descripción"
+                    label={t('fields.description')}
                     multiline
                     rows={3}
                     error={Boolean(errors.description)}
@@ -210,7 +212,7 @@ export function CreateService() {
                   <TextField
                     {...field}
                     id="requirements"
-                    label="Requisitos (opcional)"
+                    label={t('fields.requirementsOptional')}
                     multiline
                     rows={2}
                     error={Boolean(errors.requirements)}
@@ -223,17 +225,17 @@ export function CreateService() {
           <Grid size={12}>
             {/* imagen opcional */}
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
-              <Typography variant="subtitle1">Imagen (JPG, PNG o GIF, máximo 2 MB)</Typography>
+              <Typography variant="subtitle1">{t('product:fields.image')}</Typography>
               <input type="file" accept="image/*" onChange={handleChange} />
             </FormControl>
-            {fileURL && <img src={fileURL} width={300} alt="Vista previa" />}
+            {fileURL && <img src={fileURL} width={300} alt={t('product:form.preview')} />}
           </Grid>
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
-              Guardar
+              {t('common:actions.save')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/service-table')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

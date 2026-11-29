@@ -11,7 +11,7 @@ class image
             $inputFILE = $request->getBody();
             $image = new ImageModel();
             $result = $image->uploadFile($inputFILE);
-            $response->toJSON($result, "No se pudo subir la imagen. Debe ser JPG, PNG o GIF de máximo 2 MB");
+            $response->toJSON($result, Lang::get('image.invalid'));
         } catch (Exception $e) {
             handleException($e);
         }

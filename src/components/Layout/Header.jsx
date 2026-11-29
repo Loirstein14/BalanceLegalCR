@@ -13,25 +13,28 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ListSubheader from '@mui/material/ListSubheader';
 import { Link } from 'react-router-dom';
 import logoBlanco from '../../assets/logo-balance-legal-blanco.png';
+import { useTranslation } from 'react-i18next';
+import { LanguageSelector } from './LanguageSelector';
 
-//enlaces del menú principal
+//enlaces del menú principal con la llave del texto
 const navItems = [
-  { name: 'Productos', link: '/product' }, //catálogo en cards
-  { name: 'Servicios', link: '/service' },
-  { name: 'Facturas', link: '/invoice' },
-  { name: 'Reservas', link: '/appointment' },
+  { name: 'nav.products', link: '/product' }, //catálogo en cards
+  { name: 'nav.services', link: '/service' },
+  { name: 'nav.invoices', link: '/invoice' },
+  { name: 'nav.appointments', link: '/appointment' },
 ];
 
 //submenú de mantenimientos
 const maintenanceItems = [
-  { name: 'Productos', link: '/product-table' },
-  { name: 'Servicios', link: '/service-table' },
-  { name: 'Sucursales', link: '/branch-table' },
-  { name: 'Horarios', link: '/schedule-table' },
-  { name: 'Bloqueos', link: '/block-table' },
+  { name: 'nav.products', link: '/product-table' },
+  { name: 'nav.services', link: '/service-table' },
+  { name: 'nav.branches', link: '/branch-table' },
+  { name: 'nav.schedules', link: '/schedule-table' },
+  { name: 'nav.blocks', link: '/block-table' },
 ];
 
 export default function Header() {
+  const { t } = useTranslation();
   //menú principal responsivo
   const [anchorElPrincipal, setAnchorElPrincipal] = React.useState(null);
 
@@ -75,23 +78,23 @@ export default function Header() {
           >
             {navItems.map((item, index) => (
               <MenuItem key={index} component={Link} to={item.link} onClick={handleClosePrincipalMenu}>
-                <Typography sx={{ textAlign: 'center' }}>{item.name}</Typography>
+                <Typography sx={{ textAlign: 'center' }}>{t(item.name)}</Typography>
               </MenuItem>
             ))}
-            <ListSubheader>Mantenimientos</ListSubheader>
+            <ListSubheader>{t('nav.maintenance')}</ListSubheader>
             {maintenanceItems.map((item) => (
               <MenuItem key={item.link} component={Link} to={item.link} onClick={handleClosePrincipalMenu}>
-                <Typography sx={{ textAlign: 'center' }}>{item.name}</Typography>
+                <Typography sx={{ textAlign: 'center' }}>{t(item.name)}</Typography>
               </MenuItem>
             ))}
           </Menu>
 
-          <Tooltip title="Inicio">
+          <Tooltip title={t('nav.home')}>
             <Button
               component={Link}
               to="/"
               color="inherit"
-              startIcon={<Box component="img" src={logoBlanco} alt="Logo Balance Legal CR" sx={{ width: 36, height: 36 }} />}
+              startIcon={<Box component="img" src={logoBlanco} alt={t('logoAlt')} sx={{ width: 36, height: 36 }} />}
               sx={{ textTransform: 'none', mr: 2 }}
             >
               <Typography variant="h6" component="span" sx={{ fontWeight: 'bold' }}>
@@ -104,7 +107,7 @@ export default function Header() {
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
             {navItems.map((item, index) => (
               <Button key={index} component={Link} to={item.link} color="inherit">
-                {item.name}
+                {t(item.name)}
               </Button>
             ))}
             <Button
@@ -114,7 +117,7 @@ export default function Header() {
               aria-haspopup="true"
               onClick={(event) => setAnchorElMaintenance(event.currentTarget)}
             >
-              Mantenimientos
+              {t('nav.maintenance')}
             </Button>
             <Menu
               id="menu-maintenance"
@@ -126,10 +129,14 @@ export default function Header() {
             >
               {maintenanceItems.map((item) => (
                 <MenuItem key={item.link} component={Link} to={item.link} onClick={handleCloseMaintenanceMenu}>
-                  {item.name}
+                  {t(item.name)}
                 </MenuItem>
               ))}
             </Menu>
+          </Box>
+          {/* selector de idioma a la derecha */}
+          <Box sx={{ ml: 'auto' }}>
+            <LanguageSelector />
           </Box>
         </Toolbar>
       </AppBar>

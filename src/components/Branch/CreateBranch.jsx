@@ -11,30 +11,32 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import BranchService from '../../services/BranchService';
+import { useTranslation } from 'react-i18next';
 import { SelectManagers } from './Form/SelectManagers';
 
 export function CreateBranch() {
   const navigate = useNavigate();
+  const { t } = useTranslation('branch');
   //validaciones
   const branchSchema = yup.object({
     name: yup
       .string()
-      .required('El nombre es requerido')
-      .min(3, 'El nombre debe tener al menos 3 caracteres')
-      .max(100, 'El nombre puede tener máximo 100 caracteres'),
+      .required(t('validation.nameRequired'))
+      .min(3, t('validation.nameMin'))
+      .max(100, t('validation.nameMax')),
     description: yup
       .string()
-      .required('La descripción es requerida')
-      .min(10, 'La descripción debe tener al menos 10 caracteres'),
+      .required(t('validation.descriptionRequired'))
+      .min(10, t('validation.descriptionMin')),
     address: yup
       .string()
-      .required('La dirección es requerida')
-      .min(10, 'La dirección debe tener al menos 10 caracteres'),
+      .required(t('validation.addressRequired'))
+      .min(10, t('validation.addressMin')),
     phone: yup
       .string()
-      .required('El teléfono es requerido')
-      .matches(/^\d{4}-\d{4}$/, 'El teléfono debe tener el formato 2222-3333'),
-    email: yup.string().required('El correo es requerido').email('El correo no es válido'),
+      .required(t('validation.phoneRequired'))
+      .matches(/^\d{4}-\d{4}$/, t('validation.phoneFormat')),
+    email: yup.string().required(t('validation.emailRequired')).email(t('validation.emailInvalid')),
     //arreglo con los ids de los encargados
     managers: yup.array(),
   });
@@ -63,7 +65,7 @@ export function CreateBranch() {
       BranchService.createBranch(DataForm)
         .then((response) => {
           if (response.data != null) {
-            toast.success(`Sucursal creada #${response.data.id} - ${response.data.name}`, {
+            toast.success(t('messages.created', { id: response.data.id, name: response.data.name }), {
               duration: 4000,
               position: 'top-center',
             });
@@ -76,7 +78,7 @@ export function CreateBranch() {
           toast.error(
             typeof error.response?.data === 'string' && error.response.data
               ? error.response.data
-              : 'No se pudo crear la sucursal',
+              : t('messages.createError'),
           );
         });
     } catch (error) {
@@ -108,7 +110,7 @@ export function CreateBranch() {
         <Grid container spacing={1}>
           <Grid size={12}>
             <Typography variant="h5" gutterBottom>
-              Crear Sucursal
+              {t('form.createTitle')}
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -120,7 +122,7 @@ export function CreateBranch() {
                   <TextField
                     {...field}
                     id="name"
-                    label="Nombre"
+                    label={t('fields.name')}
                     error={Boolean(errors.name)}
                     helperText={errors.name ? errors.name.message : ' '}
                   />
@@ -137,7 +139,7 @@ export function CreateBranch() {
                   <TextField
                     {...field}
                     id="phone"
-                    label="Teléfono"
+                    label={t('fields.phone')}
                     placeholder="2222-3333"
                     error={Boolean(errors.phone)}
                     helperText={errors.phone ? errors.phone.message : ' '}
@@ -155,7 +157,7 @@ export function CreateBranch() {
                   <TextField
                     {...field}
                     id="email"
-                    label="Correo"
+                    label={t('fields.email')}
                     error={Boolean(errors.email)}
                     helperText={errors.email ? errors.email.message : ' '}
                   />
@@ -172,7 +174,7 @@ export function CreateBranch() {
                   <TextField
                     {...field}
                     id="description"
-                    label="Descripción"
+                    label={t('fields.description')}
                     multiline
                     rows={3}
                     error={Boolean(errors.description)}
@@ -191,7 +193,7 @@ export function CreateBranch() {
                   <TextField
                     {...field}
                     id="address"
-                    label="Dirección"
+                    label={t('fields.address')}
                     error={Boolean(errors.address)}
                     helperText={errors.address ? errors.address.message : ' '}
                   />
@@ -209,16 +211,16 @@ export function CreateBranch() {
                 />
               )}
               <FormHelperText>
-                {dataManagers.length === 0 ? 'No hay encargados disponibles' : 'Puede escoger uno o varios encargados'}
+                {dataManagers.length === 0 ? t('form.noManagers') : t('form.managersHelp')}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
-              Guardar
+              {t('common:actions.save')}
             </Button>
             <Button variant="outlined" sx={{ m: 1 }} onClick={() => navigate('/branch-table')}>
-              Cancelar
+              {t('common:actions.cancel')}
             </Button>
           </Grid>
         </Grid>

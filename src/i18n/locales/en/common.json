@@ -1,0 +1,105 @@
+{
+  "logoAlt": "Balance Legal CR logo",
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "services": "Services",
+    "invoices": "Invoices",
+    "appointments": "Appointments",
+    "maintenance": "Maintenance",
+    "branches": "Branches",
+    "schedules": "Schedules",
+    "blocks": "Blocks"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "footer": {
+    "university": "National Technical University"
+  },
+  "notFound": {
+    "alt": "Error 404",
+    "title": "Resource not found",
+    "text": "The page you are looking for may have been removed, had its name changed, or is temporarily unavailable"
+  },
+  "loading": "Loading...",
+  "error": "Error: {{message}}",
+  "actions": {
+    "back": "Back",
+    "edit": "Edit",
+    "viewDetail": "View details",
+    "detail": "Details",
+    "save": "Save",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "delete": "Delete",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "table": {
+    "sortDesc": "sorted descending",
+    "sortAsc": "sorted ascending",
+    "actions": "Actions",
+    "rowsPerPage": "Rows per page",
+    "displayedRows": "{{from}}-{{to}} of {{count}}",
+    "dense": "Dense rows"
+  },
+  "validation": {
+    "number": "Numbers only",
+    "integer": "Whole numbers only",
+    "notNegative": "Cannot be negative"
+  },
+  "hours_one": "{{count}} hour",
+  "hours_other": "{{count}} hours",
+  "weekdaysShort": {
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat",
+    "7": "Sun"
+  },
+  "range": {
+    "branch": "Branch",
+    "all": "All",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "startHour": "Start",
+    "endHour": "End",
+    "weekdays": "Days of the week",
+    "timeRange": "From {{start}} to {{end}}",
+    "shortDate": "EEE MM/dd",
+    "noDates": "No date in the range falls on the selected days",
+    "branchSelect": "Select a branch",
+    "branchRequired": "Branch is required",
+    "startDateRequired": "Start date is required",
+    "startDatePast": "Start date cannot be before today",
+    "endDateRequired": "End date is required",
+    "endDateAfter": "End date must be on or after the start date",
+    "max3Months": "The range can be 3 months at most",
+    "weekdaysMin": "Select at least one day of the week",
+    "startTimeRequired": "Start time is required",
+    "endTimeRequired": "End time is required",
+    "endTimeAfter": "End time must be later than start time",
+    "dateRequired": "Date is required",
+    "datePast": "Date cannot be before today"
+  },
+  "dateFormat": "MM/dd/yyyy",
+  "appointmentStatus": {
+    "1": "Pending",
+    "2": "Confirmed",
+    "3": "Rescheduled",
+    "4": "Completed",
+    "5": "Cancelled",
+    "6": "No-show"
+  },
+  "invoiceStatus": {
+    "1": "Proforma",
+    "2": "Invoiced",
+    "3": "Voided"
+  }
+}
