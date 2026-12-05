@@ -6,11 +6,26 @@ class InvoiceModel
     {
         $this->enlace = new MySqlConnect(); //Conectarse a la BD
     }
-    //facturas de la sucursal del encargado
+    //todas las facturas para el administrador
+    public function all()
+    {
+        return $this->lista('', []);
+    }
+    //facturas de una sucursal para el encargado
     public function getByBranch($idBranch)
     {
+        return $this->lista('AND i.branch_id = ?', [$idBranch]);
+    }
+    //facturas propias del cliente
+    public function getByClient($idClient)
+    {
+        return $this->lista('AND i.client_id = ?', [$idClient]);
+    }
+    //misma consulta de la lista con el filtro de cada rol
+    private function lista($filtro, $params)
+    {
         try {
-            $vSql = "SELECT i.id, i.status_id, s.name AS status, i.client_id,
+            $vSql = "SELECT i.id, i.status_id, s.name AS status, i.client_id, i.branch_id,
                             COALESCE(i.invoice_number, CONCAT('Proforma #', i.id)) AS number,
                             DATE_FORMAT(COALESCE(i.issued_at, i.created_at), '" . Lang::sqlDate() . "') AS invoice_date,
                             COALESCE(i.issued_at, i.created_at) AS invoice_datetime,
@@ -21,9 +36,9 @@ class InvoiceModel
                      WHERE i.client_id = u.id
                        AND i.status_id = s.id
                        AND i.branch_id = b.id
-                       AND i.branch_id = ?
+                       $filtro
                      ORDER BY invoice_datetime DESC, i.id DESC;";
-            $vResultado = $this->enlace->ExecuteSQL($vSql, [$idBranch]);
+            $vResultado = $this->enlace->ExecuteSQL($vSql, $params);
             return $vResultado;
         } catch (Exception $e) {
             handleException($e);
@@ -208,6 +223,41 @@ class InvoiceModel
             $this->enlace->executeSQL_DML($sql, [$idInvoice]);
             $this->createItems($idInvoice, $calc->lines);
             return $this->get($idInvoice);
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //cambia el servicio de la proforma cuando se reprograma con otro servicio
+    public function changeProformaService($idAppointment, $idOldService, $idNewService)
+    {
+        try {
+            $itemM = new InvoiceItemModel();
+            $vSql = "SELECT id FROM invoices WHERE appointment_id = ? AND status_id = 1;";
+            $proforma = $this->enlace->ExecuteSQL($vSql, [$idAppointment]);
+            if (empty($proforma)) {
+                return null;
+            }
+            $items = [];
+            //los productos se quedan y el servicio viejo cambia por el nuevo
+            foreach ($itemM->getByInvoice($proforma[0]->id) ?: [] as $item) {
+                $items[] = (object) [
+                    'product_id' => $item->product_id,
+                    'service_id' => $item->service_id == $idOldService ? $idNewService : $item->service_id,
+                    'quantity' => $item->quantity,
+                ];
+            }
+            return $this->updateProforma($proforma[0]->id, (object) ['items' => $items]);
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //id de la factura de una reserva
+    public function getIdByAppointment($idAppointment)
+    {
+        try {
+            $vSql = "SELECT id FROM invoices WHERE appointment_id = ?;";
+            $vResultado = $this->enlace->ExecuteSQL($vSql, [$idAppointment]);
+            return empty($vResultado) ? null : $vResultado[0]->id;
         } catch (Exception $e) {
             handleException($e);
         }

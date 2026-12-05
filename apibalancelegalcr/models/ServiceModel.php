@@ -50,7 +50,7 @@ class ServiceModel
     public function getByBranch($idBranch)
     {
         try {
-            $vSql = "SELECT s.id, s.name, s.price, s.duration_minutes
+            $vSql = "SELECT s.id, s.name, s.price, s.duration_minutes, s.modality
                      FROM services s, branch_services bs
                      WHERE bs.service_id = s.id
                        AND bs.branch_id = ?

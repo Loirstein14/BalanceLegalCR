@@ -39,6 +39,7 @@ class RoutesController
         $this->addProtectedRoute('GET', 'appointment', 'availablehours', [$manager, $client]);
         $this->addProtectedRoute('GET', 'appointment', 'initialstatus', [$manager, $client]);
         $this->addProtectedRoute('GET', 'appointment', 'agenda', [$admin, $manager]);
+        $this->addProtectedRoute('GET', 'appointment', 'reschedulehours', [$manager]);
         $this->addProtectedRoute('POST', 'appointment', '*', [$manager, $client]);
         $this->addProtectedRoute('PUT', 'appointment', '*', [$manager]);
         $this->addProtectedRoute('PUT', 'appointment', 'cancel', [$client]);

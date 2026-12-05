@@ -6,27 +6,41 @@ class AppointmentModel
     {
         $this->enlace = new MySqlConnect(); //Conectarse a la BD
     }
-    //reservas de la sucursal del encargado
-    public function getByManager($idManager)
+    //todas las reservas para el administrador
+    public function all()
+    {
+        return $this->lista('', []);
+    }
+    //reservas de una sucursal para el encargado
+    public function getByBranch($idBranch)
+    {
+        return $this->lista('AND a.branch_id = ?', [$idBranch]);
+    }
+    //reservas propias del cliente
+    public function getByClient($idClient)
+    {
+        return $this->lista('AND a.client_id = ?', [$idClient]);
+    }
+    //misma consulta de la lista con el filtro de cada rol
+    private function lista($filtro, $params)
     {
         try {
-            //client_id y starts_at los ocupa react para los filtros
-            $vSql = "SELECT a.id, a.starts_at, a.client_id, a.status_id,
+            //client_id branch_id y starts_at los ocupa react para los filtros
+            $vSql = "SELECT a.id, a.starts_at, a.client_id, a.branch_id, a.status_id,
                             DATE_FORMAT(a.starts_at, '" . Lang::sqlDate() . "') AS appointment_date,
                             CONCAT(DATE_FORMAT(a.starts_at, '%H:%i'), ' - ', DATE_FORMAT(a.ends_at, '%H:%i')) AS time_range,
                             CONCAT(c.first_name, ' ', c.last_name) AS client,
                             s.name AS service,
                             st.name AS status, st.color_hex AS status_color,
                             b.name AS branch
-                     FROM appointments a, users m, users c, services s, appointment_statuses st, branches b
-                     WHERE m.id = ?
-                       AND a.branch_id = m.branch_id
-                       AND a.branch_id = b.id
+                     FROM appointments a, users c, services s, appointment_statuses st, branches b
+                     WHERE a.branch_id = b.id
                        AND a.client_id = c.id
                        AND a.service_id = s.id
                        AND a.status_id = st.id
+                       $filtro
                      ORDER BY a.starts_at DESC;";
-            $vResultado = $this->enlace->ExecuteSQL($vSql, [$idManager]);
+            $vResultado = $this->enlace->ExecuteSQL($vSql, $params);
             return $vResultado;
         } catch (Exception $e) {
             handleException($e);
@@ -37,7 +51,15 @@ class AppointmentModel
     {
         try {
             $answerM = new AppointmentAnswerModel();
-            $vSql = "SELECT a.id, a.status_id,
+            $invoiceM = new InvoiceModel();
+            //todo lo que muestra el comprobante de la reserva
+            $vSql = "SELECT a.id, a.status_id, a.client_id, a.branch_id, a.service_id, a.notes,
+                            DATE_FORMAT(a.starts_at, '%Y-%m-%d') AS date_value,
+                            DATE_FORMAT(a.starts_at, '%H:%i') AS start_time,
+                            TIMESTAMPDIFF(MINUTE, NOW(), a.starts_at) AS minutes_left,
+                            s.duration_minutes, s.modality, s.price,
+                            b.address AS branch_address, b.phone AS branch_phone,
+                            c.phone AS client_phone, c.id_number AS client_id_number,
                             DATE_FORMAT(a.created_at, '" . Lang::sqlDate() . " %H:%i') AS created_date,
                             DATE_FORMAT(a.starts_at, '" . Lang::sqlDate() . "') AS appointment_date,
                             CONCAT(DATE_FORMAT(a.starts_at, '%H:%i'), ' - ', DATE_FORMAT(a.ends_at, '%H:%i')) AS time_range,
@@ -61,6 +83,9 @@ class AppointmentModel
                 $vResultado = $vResultado[0];
                 //preguntas y respuestas --answers
                 $vResultado->answers = $answerM->getByAppointment($vResultado->id);
+                //proforma o factura de la reserva con sus líneas
+                $idInvoice = $invoiceM->getIdByAppointment($vResultado->id);
+                $vResultado->invoice = $idInvoice ? $invoiceM->get($idInvoice) : null;
             }
             return $vResultado;
         } catch (Exception $e) {
@@ -68,7 +93,8 @@ class AppointmentModel
         }
     }
     //horas libres donde cabe el servicio completo
-    public function availableHours($idBranch, $date, $idService)
+    //exceptId es la reserva que se reprograma para que no choque consigo misma
+    public function availableHours($idBranch, $date, $idService, $exceptId = 0)
     {
         try {
             //fecha y hora de MySQL
@@ -106,8 +132,8 @@ class AppointmentModel
                      UNION ALL
                      SELECT TIME(starts_at), TIME(ends_at)
                      FROM appointments
-                     WHERE branch_id = ? AND DATE(starts_at) = ? AND status_id NOT IN (5, 6);";
-            $busy = $this->enlace->ExecuteSQL($vSql, [$idBranch, $date, $idBranch, $date]);
+                     WHERE branch_id = ? AND DATE(starts_at) = ? AND status_id NOT IN (5, 6) AND id <> ?;";
+            $busy = $this->enlace->ExecuteSQL($vSql, [$idBranch, $date, $idBranch, $date, $exceptId]);
             if (empty($busy)) {
                 $busy = [];
             }
@@ -162,11 +188,11 @@ class AppointmentModel
     public function statuses()
     {
         try {
-            //reprogramada queda para cuando se cambie la fecha
+            //reprogramada se pone sola cuando se cambia la fecha
             $vSql = "SELECT id, name, color_hex
                      FROM appointment_statuses
-                     WHERE id IN (2, 4, 5, 6)
-                     ORDER BY id;";
+                     WHERE id IN (2, 7, 4, 5, 6)
+                     ORDER BY FIELD(id, 2, 7, 4, 5, 6);";
             $vResultado = $this->enlace->ExecuteSQL($vSql);
             return $vResultado;
         } catch (Exception $e) {
@@ -178,7 +204,7 @@ class AppointmentModel
     {
         try {
             //minutes_left son los minutos que faltan para la cita
-            $vSql = "SELECT a.id, a.status_id, a.branch_id, st.name AS status,
+            $vSql = "SELECT a.id, a.status_id, a.branch_id, a.client_id, a.service_id, st.name AS status,
                             TIMESTAMPDIFF(MINUTE, NOW(), a.starts_at) AS minutes_left
                      FROM appointments a, appointment_statuses st
                      WHERE a.status_id = st.id
@@ -219,7 +245,8 @@ class AppointmentModel
         }
     }
     //crear la cita sus respuestas y la proforma
-    public function create($objeto, $manager, $idStatus)
+    //booking trae la sucursal el abogado y quien la crea
+    public function create($objeto, $booking, $idStatus)
     {
         try {
             $serviceM = new ServiceModel();
@@ -229,28 +256,126 @@ class AppointmentModel
             $service = $serviceM->get($objeto->service_id);
             //MySQL calcula la hora final con la duración
             $sql = "INSERT INTO appointments
-                        (client_id, provider_id, branch_id, service_id, status_id, starts_at, ends_at, created_by)
-                    VALUES (?, ?, ?, ?, ?, TIMESTAMP(?, ?), DATE_ADD(TIMESTAMP(?, ?), INTERVAL ? MINUTE), ?);";
+                        (client_id, provider_id, branch_id, service_id, status_id, starts_at, ends_at, notes, created_by)
+                    VALUES (?, ?, ?, ?, ?, TIMESTAMP(?, ?), DATE_ADD(TIMESTAMP(?, ?), INTERVAL ? MINUTE), ?, ?);";
             $idAppointment = $this->enlace->executeSQL_DML_last($sql, [
                 $objeto->client_id,
-                $manager->provider_id,
-                $manager->branch_id,
+                $booking->provider_id,
+                $booking->branch_id,
                 $objeto->service_id,
                 $idStatus,
                 $objeto->date, $objeto->start_time,
                 $objeto->date, $objeto->start_time,
                 $service->duration_minutes,
-                $manager->id,
+                empty($objeto->notes) ? null : trim($objeto->notes),
+                $booking->id,
             ]);
             foreach ($objeto->answers as $answer) {
                 $answerM->create($idAppointment, $answer->question_id, $answer->answer_text);
             }
             //proforma de la reserva
-            $idInvoice = $invoiceM->createProforma($idAppointment, $objeto->client_id, $manager->branch_id, $service);
+            $idInvoice = $invoiceM->createProforma($idAppointment, $objeto->client_id, $booking->branch_id, $service);
             //se devuelve la reserva con el id de su proforma
             $appointment = $this->get($idAppointment);
             $appointment->invoice_id = $idInvoice;
             return $appointment;
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //cambia fecha hora o servicio y queda reprogramada
+    public function reschedule($objeto, $idOldService)
+    {
+        try {
+            $serviceM = new ServiceModel();
+            $invoiceM = new InvoiceModel();
+            $service = $serviceM->get($objeto->service_id);
+            //nueva fecha nuevo aviso por eso se limpia el recordatorio
+            $sql = "UPDATE appointments
+                    SET service_id = ?, starts_at = TIMESTAMP(?, ?),
+                        ends_at = DATE_ADD(TIMESTAMP(?, ?), INTERVAL ? MINUTE),
+                        status_id = 3, reminder_sent_at = NULL
+                    WHERE id = ? AND status_id IN (1, 2, 3);";
+            $this->enlace->executeSQL_DML($sql, [
+                $objeto->service_id,
+                $objeto->date, $objeto->start_time,
+                $objeto->date, $objeto->start_time,
+                $service->duration_minutes,
+                $objeto->id,
+            ]);
+            //si cambió el servicio también cambia la proforma
+            if ($objeto->service_id != $idOldService) {
+                $invoiceM->changeProformaService($objeto->id, $idOldService, $objeto->service_id);
+            }
+            return $this->get($objeto->id);
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //cancela las reservas activas que caen en un bloqueo
+    public function cancelByBlock($idBranch, $date, $start, $end, $reason)
+    {
+        try {
+            $invoiceM = new InvoiceModel();
+            //misma regla de traslape de las horas libres
+            $vSql = "SELECT id FROM appointments
+                     WHERE branch_id = ? AND DATE(starts_at) = ?
+                       AND TIME(starts_at) < ? AND TIME(ends_at) > ?
+                       AND status_id IN (1, 2, 3);";
+            $rows = $this->enlace->ExecuteSQL($vSql, [$idBranch, $date, $end, $start]) ?: [];
+            foreach ($rows as $row) {
+                $sql = "UPDATE appointments
+                        SET status_id = 5, cancelled_at = NOW(), cancellation_reason = ?
+                        WHERE id = ?;";
+                $this->enlace->executeSQL_DML($sql, [$reason, $row->id]);
+                $invoiceM->cancelProforma($row->id);
+            }
+            return count($rows);
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //horarios bloqueos y citas de una sucursal en una semana
+    public function agenda($idBranch, $weekStart)
+    {
+        try {
+            $params = [$idBranch, $weekStart, $weekStart];
+            //el formato con T lo lee new Date de javascript como hora local
+            $vSql = "SELECT id, DATE_FORMAT(schedule_date, '%Y-%m-%d') AS date,
+                            TIME_FORMAT(start_time, '%H:%i') AS start_time,
+                            TIME_FORMAT(end_time, '%H:%i') AS end_time
+                     FROM branch_schedules
+                     WHERE branch_id = ? AND schedule_date BETWEEN ? AND DATE_ADD(?, INTERVAL 6 DAY)
+                     ORDER BY schedule_date, start_time;";
+            $schedules = $this->enlace->ExecuteSQL($vSql, $params);
+            $vSql = "SELECT id, DATE_FORMAT(block_date, '%Y-%m-%d') AS date,
+                            TIME_FORMAT(start_time, '%H:%i') AS start_time,
+                            TIME_FORMAT(end_time, '%H:%i') AS end_time, reason
+                     FROM schedule_blocks
+                     WHERE branch_id = ? AND block_date BETWEEN ? AND DATE_ADD(?, INTERVAL 6 DAY)
+                     ORDER BY block_date, start_time;";
+            $blocks = $this->enlace->ExecuteSQL($vSql, $params);
+            $vSql = "SELECT a.id, a.status_id,
+                            DATE_FORMAT(a.starts_at, '%Y-%m-%dT%H:%i') AS starts_at,
+                            DATE_FORMAT(a.ends_at, '%Y-%m-%dT%H:%i') AS ends_at,
+                            CONCAT(c.first_name, ' ', c.last_name) AS client,
+                            s.name AS service, st.name AS status, st.color_hex AS status_color
+                     FROM appointments a, users c, services s, appointment_statuses st
+                     WHERE a.client_id = c.id
+                       AND a.service_id = s.id
+                       AND a.status_id = st.id
+                       AND a.branch_id = ?
+                       AND DATE(a.starts_at) BETWEEN ? AND DATE_ADD(?, INTERVAL 6 DAY)
+                     ORDER BY a.starts_at;";
+            $appointments = $this->enlace->ExecuteSQL($vSql, $params);
+            //si no hay filas va la lista vacía
+            return (object) [
+                'branch_id' => (int) $idBranch,
+                'week_start' => $weekStart,
+                'schedules' => $schedules ?: [],
+                'blocks' => $blocks ?: [],
+                'appointments' => $appointments ?: [],
+            ];
         } catch (Exception $e) {
             handleException($e);
         }
