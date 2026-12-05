@@ -15,7 +15,8 @@
     "taxTotal": "Impuesto",
     "totalToPay": "Total a pagar",
     "description": "Descripción",
-    "type": "Tipo"
+    "type": "Tipo",
+    "issuer": "Emite"
   },
   "itemType": {
     "service": "Servicio",
@@ -26,12 +27,28 @@
     "new": "Nueva factura",
     "empty": "No hay facturas con esos filtros",
     "view": "Ver factura",
-    "editProforma": "Editar o facturar proforma"
+    "editProforma": "Editar o facturar proforma",
+    "titleAll": "Facturas de todas las sucursales",
+    "titleMine": "Mis facturas",
+    "appointment": "Reserva #{{id}}",
+    "appointmentSearch": "N.º de reserva",
+    "allStatuses": "Todos",
+    "allIssuers": "Todos"
   },
   "detail": {
     "title": "Factura {{number}}",
     "idNumber": "Identificación: {{value}}",
-    "email": "Correo: {{value}}"
+    "email": "Correo: {{value}}",
+    "phone": "Teléfono: {{value}}",
+    "issuer": "Emite: {{value}}",
+    "appointment": "Reserva #{{value}}",
+    "appointmentDate": "Fecha de atención: {{value}}",
+    "provider": "Abogado: {{value}}",
+    "emailed": "Enviada al correo el {{date}}",
+    "notEmailed": "Todavía no se ha enviado al correo",
+    "download": "Descargar PDF",
+    "send": "Enviar por correo",
+    "print": "Imprimir"
   },
   "form": {
     "title": "Registrar Factura",
@@ -75,6 +92,18 @@
     "proformaIssued": "Proforma #{{id}} facturada como {{number}} por {{total}}",
     "createError": "No se pudo registrar la factura",
     "voided": "La factura {{number}} quedó {{status}}",
-    "voidError": "No se pudo anular la factura"
+    "voidError": "No se pudo anular la factura",
+    "pdfBuilding": "Generando el PDF...",
+    "pdfError": "No se pudo generar el PDF",
+    "emailSending": "Enviando la factura al correo del cliente...",
+    "emailSent": "Factura {{number}} enviada a {{email}}",
+    "emailError": "No se pudo enviar la factura por correo"
+  },
+  "pdf": {
+    "invoice": "FACTURA",
+    "proforma": "PROFORMA",
+    "issueData": "Datos de emisión",
+    "footer": "Documento generado por {{business}}",
+    "page": "Página {{page}} de {{total}}"
   }
 }

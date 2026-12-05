@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
+import { UserContext } from '../../context/UserContext';
 import PropTypes from 'prop-types';
 import Box from '@mui/material/Box';
 import Table from '@mui/material/Table';
@@ -128,6 +129,12 @@ TableInvoicesHead.propTypes = {
 //historial de facturas con filtros
 export default function TableInvoices() {
   const { t } = useTranslation('invoice');
+  const { decodeToken, autorize } = useContext(UserContext);
+  const userData = decodeToken();
+  const isManager = autorize({ requiredRoles: ['Encargado'] });
+  //el encargado y el administrador registran y facturan
+  const canInvoice = autorize({ requiredRoles: ['Administrador', 'Encargado'] });
+  const isClient = autorize({ requiredRoles: ['Cliente'] });
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -142,7 +149,12 @@ export default function TableInvoices() {
       })
       .catch((error) => {
         console.log(error);
-        setError(error);
+        //si no hay facturas el API responde 400 y se enseña la lista vacía
+        if (error.response?.status === 400) {
+          setData([]);
+        } else {
+          setError(error);
+        }
         setLoaded(true);
       });
   }, []);
@@ -154,6 +166,9 @@ export default function TableInvoices() {
   //filtros vacíos al inicio
   const [clientId, setClientId] = useState('');
   const [date, setDate] = useState('');
+  const [statusId, setStatusId] = useState('');
+  const [issuerId, setIssuerId] = useState('');
+  const [appointmentId, setAppointmentId] = useState('');
 
   const handleRequestSort = (event, property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -180,55 +195,78 @@ export default function TableInvoices() {
         .sort((a, b) => a.client.localeCompare(b.client))
     : [];
 
+  //estados sin repetir para el filtro
+  const statuses = data
+    ? data
+        .filter((row, index) => data.findIndex((item) => item.status_id === row.status_id) === index)
+        .sort((a, b) => a.status_id - b.status_id)
+    : [];
+
+  //encargados que emitieron facturas la proforma no tiene
+  const issuers = data
+    ? data
+        .filter((row, index) => row.issued_by && data.findIndex((item) => item.issued_by === row.issued_by) === index)
+        .sort((a, b) => a.issuer.localeCompare(b.issuer))
+    : [];
+
   //se filtra la lista sin volver a llamar al API
   const filtered = data
     ? data.filter(
         (row) =>
           (clientId === '' || row.client_id === clientId) &&
-          (date === '' || row.invoice_datetime.substring(0, 10) === date),
+          (date === '' || row.invoice_datetime.substring(0, 10) === date) &&
+          (statusId === '' || row.status_id === statusId) &&
+          (issuerId === '' || row.issued_by === issuerId) &&
+          (appointmentId === '' || String(row.appointment_id ?? '') === appointmentId.trim()),
       )
     : [];
 
   //al cambiar un filtro se devuelve a la primera página
-  const changeClient = (value) => {
-    setClientId(value);
+  const changeFilter = (setter) => (value) => {
+    setter(value);
     setPage(0);
   };
-  const changeDate = (value) => {
-    setDate(value);
-    setPage(0);
-  };
+  const changeClient = changeFilter(setClientId);
+  const changeDate = changeFilter(setDate);
+  const changeStatus = changeFilter(setStatusId);
+  const changeIssuer = changeFilter(setIssuerId);
+  const changeAppointment = changeFilter(setAppointmentId);
   const cleanFilters = () => {
     setClientId('');
     setDate('');
+    setStatusId('');
+    setIssuerId('');
+    setAppointmentId('');
     setPage(0);
   };
 
   return (
     <>
-      {data && data.length > 0 && (
+      {data && (
         <Box sx={{ width: '100%' }}>
           <Paper sx={{ width: '100%', mb: 2 }}>
             <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, py: 1, flexWrap: 'wrap' }}>
               <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
-                {t('list.title', { branch: data[0].branch })}
+                {isManager ? t('list.title', { branch: userData.branch }) : isClient ? t('list.titleMine') : t('list.titleAll')}
               </Typography>
-              <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel id="filter-client">{t('fields.client')}</InputLabel>
-                <Select
-                  labelId="filter-client"
-                  label={t('fields.client')}
-                  value={clientId}
-                  onChange={(e) => changeClient(e.target.value)}
-                >
-                  <MenuItem value="">{t('appointment:list.allClients')}</MenuItem>
-                  {clients.map((row) => (
-                    <MenuItem key={row.client_id} value={row.client_id}>
-                      {row.client}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              {!isClient && (
+                <FormControl size="small" sx={{ minWidth: 220 }}>
+                  <InputLabel id="filter-client">{t('fields.client')}</InputLabel>
+                  <Select
+                    labelId="filter-client"
+                    label={t('fields.client')}
+                    value={clientId}
+                    onChange={(e) => changeClient(e.target.value)}
+                  >
+                    <MenuItem value="">{t('appointment:list.allClients')}</MenuItem>
+                    {clients.map((row) => (
+                      <MenuItem key={row.client_id} value={row.client_id}>
+                        {row.client}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
               <TextField
                 size="small"
                 type="date"
@@ -237,12 +275,57 @@ export default function TableInvoices() {
                 onChange={(e) => changeDate(e.target.value)}
                 slotProps={{ inputLabel: { shrink: true } }}
               />
+              <FormControl size="small" sx={{ minWidth: 150 }}>
+                <InputLabel id="filter-status">{t('fields.status')}</InputLabel>
+                <Select
+                  labelId="filter-status"
+                  label={t('fields.status')}
+                  value={statusId}
+                  onChange={(e) => changeStatus(e.target.value)}
+                >
+                  <MenuItem value="">{t('list.allStatuses')}</MenuItem>
+                  {statuses.map((row) => (
+                    <MenuItem key={row.status_id} value={row.status_id}>
+                      {t(`common:invoiceStatus.${row.status_id}`, { defaultValue: row.status })}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              {!isClient && (
+                <FormControl size="small" sx={{ minWidth: 200 }}>
+                  <InputLabel id="filter-issuer">{t('fields.manager')}</InputLabel>
+                  <Select
+                    labelId="filter-issuer"
+                    label={t('fields.manager')}
+                    value={issuerId}
+                    onChange={(e) => changeIssuer(e.target.value)}
+                  >
+                    <MenuItem value="">{t('list.allIssuers')}</MenuItem>
+                    {issuers.map((row) => (
+                      <MenuItem key={row.issued_by} value={row.issued_by}>
+                        {row.issuer}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              )}
+              {/* solo números para el número de reserva */}
+              <TextField
+                size="small"
+                label={t('list.appointmentSearch')}
+                value={appointmentId}
+                onChange={(e) => changeAppointment(e.target.value.replace(/\D/g, ''))}
+                sx={{ width: 140 }}
+                slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+              />
               <Button variant="outlined" startIcon={<FilterAltOffIcon />} onClick={cleanFilters}>
                 {t('common:actions.clear')}
               </Button>
-              <Button component={Link} to="/invoice/create" variant="contained" startIcon={<AddIcon />}>
-                {t('list.new')}
-              </Button>
+              {canInvoice && (
+                <Button component={Link} to="/invoice/create" variant="contained" startIcon={<AddIcon />}>
+                  {t('list.new')}
+                </Button>
+              )}
             </Toolbar>
             <TableContainer>
               <Table sx={{ minWidth: 650 }}>
@@ -273,8 +356,22 @@ export default function TableInvoices() {
                             sx={{ mt: 0.5, fontWeight: 'bold' }}
                           />
                         </TableCell>
-                        <TableCell>{row.invoice_date}</TableCell>
-                        <TableCell>{row.client}</TableCell>
+                        <TableCell>
+                          {row.invoice_date}
+                          {row.issuer && (
+                            <Typography variant="body2" color="text.secondary">
+                              {row.issuer}
+                            </Typography>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {row.client}
+                          {row.appointment_id && (
+                            <Typography variant="body2" color="text.secondary">
+                              {t('list.appointment', { id: row.appointment_id })}
+                            </Typography>
+                          )}
+                        </TableCell>
                         <TableCell align="right">
                           {money(row.total)}
                         </TableCell>
@@ -289,7 +386,7 @@ export default function TableInvoices() {
                             </IconButton>
                           </Tooltip>
                           {/* solo las proformas se pueden editar o facturar */}
-                          {row.status_id === 1 && (
+                          {canInvoice && row.status_id === 1 && (
                             <Tooltip title={t('list.editProforma')}>
                               <IconButton component={Link} to={`/invoice/issue/${row.id}`} color="success">
                                 <PointOfSaleIcon />
