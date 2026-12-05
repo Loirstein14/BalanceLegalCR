@@ -45,6 +45,7 @@ import { Unauthorized } from './components/User/Unauthorized';
 import TableUsers from './components/User/TableUsers';
 import { WeekAgenda } from './components/Agenda/WeekAgenda';
 import { Dashboard } from './components/Dashboard/Dashboard';
+import { Reports } from './components/Report/Reports';
 
 //nombres de los roles iguales a la tabla roles
 const ADMIN = 'Administrador';
@@ -90,6 +91,7 @@ const rutas = createBrowserRouter([
         element: <Auth requiredRoles={[ADMIN, MANAGER]} />,
         children: [
           { path: '/dashboard', element: <Dashboard /> },
+          { path: '/report', element: <Reports /> },
           { path: '/agenda', element: <WeekAgenda /> },
           { path: '/schedule-table', element: <TableSchedules /> },
           { path: '/schedule/create', element: <CreateSchedule /> },

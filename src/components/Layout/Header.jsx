@@ -32,6 +32,7 @@ const navItems = [
   { name: 'nav.appointments', link: '/appointment', roles: [ADMIN, MANAGER, CLIENT] },
   { name: 'nav.agenda', link: '/agenda', roles: [ADMIN, MANAGER] },
   { name: 'nav.invoices', link: '/invoice', roles: [ADMIN, MANAGER, CLIENT] },
+  { name: 'nav.reports', link: '/report', roles: [ADMIN, MANAGER] },
 ];
 
 //submenú de mantenimientos

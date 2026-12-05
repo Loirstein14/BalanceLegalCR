@@ -1,0 +1,50 @@
+{
+  "title": "Reportes",
+  "generate": "Generar",
+  "print": "Imprimir",
+  "all": "Todos",
+  "allBranches": "Todas las sucursales",
+  "empty": "No hay datos para esos filtros",
+  "fields": {
+    "from": "Desde",
+    "to": "Hasta",
+    "status": "Estado",
+    "branch": "Sucursal",
+    "date": "Fecha",
+    "time": "Hora",
+    "client": "Cliente",
+    "service": "Servicio",
+    "lawyer": "Abogado",
+    "invoice": "Factura",
+    "issuer": "Emite",
+    "subtotal": "Subtotal",
+    "tax": "IVA",
+    "total": "Total"
+  },
+  "header": {
+    "range": "Del {{from}} al {{to}}",
+    "by": "Generado por {{name}}",
+    "at": "El {{date}}"
+  },
+  "appointments": {
+    "tab": "Reservas por fecha y estado",
+    "title": "Reporte de reservas",
+    "total_one": "{{count}} reserva",
+    "total_other": "{{count}} reservas"
+  },
+  "income": {
+    "tab": "Ingresos",
+    "title": "Reporte de ingresos (facturas en estado Facturado)",
+    "invoices": "Facturas",
+    "total": "Total de ingresos",
+    "appointment": "Reserva #{{id}}"
+  },
+  "validation": {
+    "fromRequired": "La fecha inicial es requerida",
+    "toRequired": "La fecha final es requerida",
+    "toAfter": "La fecha final debe ser igual o posterior a la inicial"
+  },
+  "messages": {
+    "error": "No se pudo generar el reporte"
+  }
+}

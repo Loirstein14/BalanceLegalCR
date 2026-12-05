@@ -12,7 +12,8 @@
     "blocks": "Bloqueos",
     "agenda": "Agenda",
     "users": "Usuarios",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "reports": "Reportes"
   },
   "language": {
     "label": "Idioma"
