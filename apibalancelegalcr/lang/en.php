@@ -104,4 +104,6 @@ return [
     'invoice.emailError' => 'The email could not be sent, check the mail settings',
     'invoice.emailSubject' => 'Invoice {number} from Balance Legal CR',
     'invoice.emailText' => 'Hello {client}, your invoice {number} is attached as a PDF. Thank you for trusting us.',
+    'report.statusInvalid' => 'Select a valid status',
+    'report.rangeMax' => 'The report range can be one year at most',
 ];

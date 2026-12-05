@@ -104,4 +104,6 @@ return [
     'invoice.emailError' => 'No se pudo enviar el correo, revise la configuración del correo',
     'invoice.emailSubject' => 'Factura {number} de Balance Legal CR',
     'invoice.emailText' => 'Hola {client}, adjuntamos su factura {number} en PDF. Gracias por confiar en nosotros.',
+    'report.statusInvalid' => 'Seleccione un estado válido',
+    'report.rangeMax' => 'El rango del reporte puede ser de máximo un año',
 ];

@@ -38,6 +38,7 @@ require_once "models/UserModel.php";
 require_once "models/BookingQuestionModel.php";
 require_once "models/ExchangeRateModel.php";
 require_once "models/DashboardModel.php";
+require_once "models/ReportModel.php";
 
 /***--- Agregar todos los controladores*/
 require_once "controllers/ProductController.php";
@@ -53,6 +54,7 @@ require_once "controllers/UserController.php";
 require_once "controllers/QuestionController.php";
 require_once "controllers/ExchangeRateController.php";
 require_once "controllers/DashboardController.php";
+require_once "controllers/ReportController.php";
 
 //Enrutador
 require_once "routes/RoutesController.php";
