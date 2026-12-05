@@ -11,7 +11,7 @@ class BranchModel
     public function all()
     {
         try {
-            $vSql = "SELECT b.id, b.name, b.phone, b.email, b.is_active,
+            $vSql = "SELECT b.id, b.name, b.address, b.phone, b.email, b.is_active,
                             COUNT(u.id) AS managers_count
                      FROM branches b
                      LEFT JOIN users u ON u.branch_id = b.id AND u.role_id = 2
@@ -98,6 +98,9 @@ class BranchModel
                         WHERE id = ? AND role_id = 2 AND branch_id IS NULL;";
                 $vResultadoM = $this->enlace->executeSQL_DML($sql, [$idBranch, $idManager]);
             }
+            //los encargados asignados atienden en la sucursal
+            $userM = new UserModel();
+            $userM->syncProviders();
             return $this->get($idBranch);
         } catch (Exception $e) {
             handleException($e);
@@ -126,6 +129,9 @@ class BranchModel
                         WHERE id = ? AND role_id = 2 AND branch_id IS NULL;";
                 $vResultadoM = $this->enlace->executeSQL_DML($sql, [$objeto->id, $idManager]);
             }
+            //los encargados asignados atienden en la sucursal
+            $userM = new UserModel();
+            $userM->syncProviders();
             return $this->get($objeto->id);
         } catch (Exception $e) {
             handleException($e);

@@ -6,13 +6,21 @@ class ProductModel
     {
         $this->enlace = new MySqlConnect(); //Conectarse a la BD
     }
-    //productos activos
+    //productos activos con la cantidad vendida para ordenar por más vendidos
     public function all()
     {
         try {
-            $vSql = "SELECT p.id, p.name, p.price, p.image_path, p.category_id, c.name AS category
-                     FROM products p, product_categories c
-                     WHERE p.category_id = c.id AND p.is_active = 1
+            //solo cuentan las facturas en firme y el producto sin ventas queda en 0
+            $vSql = "SELECT p.id, p.name, p.price, p.image_path, p.category_id, c.name AS category,
+                            COALESCE(v.sold, 0) AS sold
+                     FROM products p
+                     JOIN product_categories c ON p.category_id = c.id
+                     LEFT JOIN (SELECT ii.product_id, SUM(ii.quantity) AS sold
+                                FROM invoice_items ii
+                                JOIN invoices i ON i.id = ii.invoice_id AND i.status_id = 2
+                                WHERE ii.product_id IS NOT NULL
+                                GROUP BY ii.product_id) v ON v.product_id = p.id
+                     WHERE p.is_active = 1
                      ORDER BY p.name;";
             $vResultado = $this->enlace->ExecuteSQL($vSql);
             return $vResultado;
