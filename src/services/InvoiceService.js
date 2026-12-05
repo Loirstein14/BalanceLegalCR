@@ -27,6 +27,10 @@ class InvoiceService {
       data: JSON.stringify(Invoice),
     });
   }
+  //mandar al API el PDF en base64 para el correo del cliente
+  sendEmail(Invoice) {
+    return axios.post(BASE_URL + '/sendEmail', JSON.stringify(Invoice));
+  }
   //anular una factura facturada
   cancelInvoice(Invoice) {
     return axios({

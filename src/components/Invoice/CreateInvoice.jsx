@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { styled } from '@mui/material/styles';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
@@ -34,6 +34,10 @@ import ProductService from '../../services/ProductService';
 import { SelectClient } from '../Appointment/Form/SelectClient';
 import { SelectItem } from './Form/SelectItem';
 import { DollarTotal } from './DollarTotal';
+import BranchService from '../../services/BranchService';
+import { SelectBranch } from '../Schedule/Form/SelectBranch';
+import { UserContext } from '../../context/UserContext';
+import { sendInvoicePdf } from './Pdf/invoicePdfFile';
 
 //celdas igual que el Cart del profe
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -58,6 +62,9 @@ const round2 = (value) => Math.round(value * 100) / 100;
 export function CreateInvoice() {
   const navigate = useNavigate();
   const { t } = useTranslation('invoice');
+  //el administrador escoge la sucursal y el encargado usa la suya
+  const { autorize } = useContext(UserContext);
+  const isAdmin = autorize({ requiredRoles: ['Administrador'] });
   //si la ruta trae id es que se está facturando esa proforma
   const routeParams = useParams();
   const id = routeParams.id || null;
@@ -116,19 +123,40 @@ export function CreateInvoice() {
   const [error, setError] = useState('');
   const onError = (errors, e) => console.log(errors, e);
 
-  //encargado sucursal e impuesto
+  //quien emite sucursal e impuesto
   const [header, setHeader] = useState(null);
-  //catálogo de servicios y productos
-  const [catalog, setCatalog] = useState([]);
   useEffect(() => {
-    let services = [];
     InvoiceService.getHeader()
       .then((response) => {
         console.log(response);
         setHeader(response.data);
-        //con la sucursal se cargan sus servicios
-        return ServiceService.getServicesByBranch(response.data.branch_id);
       })
+      .catch((error) => {
+        console.log(error);
+        setError(error);
+      });
+  }, []);
+
+  //sucursales para el administrador
+  const [dataBranches, setDataBranches] = useState([]);
+  const [adminBranch, setAdminBranch] = useState('');
+  useEffect(() => {
+    if (!isAdmin) return;
+    BranchService.getBranches()
+      .then((response) => setDataBranches(response.data))
+      .catch((error) => console.log(error));
+  }, [isAdmin]);
+  //la del encargado la de la proforma o la que escoge el administrador
+  const branchId = header?.branch_id || proforma?.branch_id || adminBranch;
+
+  //catálogo de servicios de la sucursal y productos
+  const [catalog, setCatalog] = useState([]);
+  useEffect(() => {
+    if (!branchId) return;
+    let services = [];
+    ServiceService.getServicesByBranch(branchId)
+      //si la sucursal no tiene servicios solo se ofrecen productos
+      .catch(() => ({ data: [] }))
       .then((response) => {
         services = response.data.map((row) => ({ key: 'S-' + row.id, type: 'S', id: row.id, name: row.name, price: row.price }));
         return ProductService.getProducts();
@@ -141,7 +169,7 @@ export function CreateInvoice() {
         console.log(error);
         setError(error);
       });
-  }, []);
+  }, [branchId]);
 
   //cargar la proforma en el form
   useEffect(() => {
@@ -219,6 +247,7 @@ export function CreateInvoice() {
     //los precios los pone el API
     const invoice = {
       client_id: DataForm.client_id,
+      branch_id: branchId,
       items: DataForm.items.map((line) => {
         const [type, id] = line.item.split('-');
         return {
@@ -251,7 +280,19 @@ export function CreateInvoice() {
                 position: 'top-center',
               },
             );
-            return navigate('/invoice');
+            if (asProforma) return navigate('/invoice');
+            //la factura en firme se manda sola al correo del cliente
+            const issued = response.data;
+            toast
+              .promise(sendInvoicePdf(issued, t), {
+                loading: t('messages.emailSending'),
+                success: t('messages.emailSent', { number: issued.number, email: issued.client_email }),
+                error: (error) =>
+                  typeof error.response?.data === 'string' && error.response.data ? error.response.data : t('messages.emailError'),
+              })
+              .catch((error) => console.log(error))
+              //se abre el detalle cuando ya se intentó el envío
+              .finally(() => navigate(`/invoice/${issued.id}`));
           }
         })
         .catch((error) => {
@@ -297,19 +338,23 @@ export function CreateInvoice() {
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
-              <TextField
-                id="branch"
-                label={t('fields.branch')}
-                value={header ? header.branch : ''}
-                slotProps={{ input: { readOnly: true } }}
-              />
+              {isAdmin && !isProforma ? (
+                <SelectBranch field={{ value: adminBranch, onChange: (e) => setAdminBranch(e.target.value) }} data={dataBranches} />
+              ) : (
+                <TextField
+                  id="branch"
+                  label={t('fields.branch')}
+                  value={proforma ? proforma.branch_name : header ? header.branch || '' : ''}
+                  slotProps={{ input: { readOnly: true } }}
+                />
+              )}
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="manager"
-                label={t('fields.manager')}
+                label={isAdmin ? t('fields.issuer') : t('fields.manager')}
                 value={header ? header.name : ''}
                 slotProps={{ input: { readOnly: true } }}
               />

@@ -1,5 +1,6 @@
 import React from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
+import { UserContext } from '../../context/UserContext';
 import { useParams, useNavigate } from 'react-router-dom';
 import Container from '@mui/material/Container';
 import Paper from '@mui/material/Paper';
@@ -21,24 +22,30 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogActions from '@mui/material/DialogActions';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import BlockIcon from '@mui/icons-material/Block';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import EmailIcon from '@mui/icons-material/Email';
+import PrintIcon from '@mui/icons-material/Print';
 import toast from 'react-hot-toast';
 import InvoiceService from '../../services/InvoiceService';
 import { useTranslation } from 'react-i18next';
 import { money } from '../../i18n/format';
 import { DollarTotal } from './DollarTotal';
-
-//colones con dos decimales
+import { downloadInvoicePdf, sendInvoicePdf } from './Pdf/invoicePdfFile';
 
 //detalle de una factura
 export function DetailInvoice() {
   const routeParams = useParams();
   const navigate = useNavigate();
   const { t } = useTranslation('invoice');
+  const { autorize } = useContext(UserContext);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
   //ventana para confirmar la anulación
   const [open, setOpen] = useState(false);
+  //evita doble clic mientras se arma el PDF
+  const [working, setWorking] = useState(false);
+  const canInvoice = autorize({ requiredRoles: ['Administrador', 'Encargado'] });
 
   useEffect(() => {
     InvoiceService.getInvoiceById(routeParams.id)
@@ -80,6 +87,36 @@ export function DetailInvoice() {
       });
   };
 
+  //descargar el comprobante en PDF
+  const download = (invoice) => {
+    setWorking(true);
+    toast
+      .promise(downloadInvoicePdf(invoice, t), {
+        loading: t('messages.pdfBuilding'),
+        success: invoice.number + '.pdf',
+        error: t('messages.pdfError'),
+      })
+      .catch((error) => console.log(error))
+      .finally(() => setWorking(false));
+  };
+
+  //mandar el PDF al correo del cliente y pintar la hora de envío
+  const sendEmail = (invoice) => {
+    setWorking(true);
+    toast
+      .promise(sendInvoicePdf(invoice, t), {
+        loading: t('messages.emailSending'),
+        success: (response) => {
+          setData(response.data);
+          return t('messages.emailSent', { number: invoice.number, email: invoice.client_email });
+        },
+        error: (error) =>
+          typeof error.response?.data === 'string' && error.response.data ? error.response.data : t('messages.emailError'),
+      })
+      .catch((error) => console.log(error))
+      .finally(() => setWorking(false));
+  };
+
   return (
     <Container component="main" maxWidth="md" sx={{ mt: 4, mb: 2 }}>
       {data && (
@@ -118,6 +155,24 @@ export function DetailInvoice() {
           </Typography>
           <Typography variant="body2">{t('detail.idNumber', { value: data.client_id_number })}</Typography>
           <Typography variant="body2">{t('detail.email', { value: data.client_email })}</Typography>
+          {data.client_phone && <Typography variant="body2">{t('detail.phone', { value: data.client_phone })}</Typography>}
+
+          {/* quien emite y la reserva de donde sale */}
+          <Box sx={{ mt: 2 }}>
+            <Typography variant="body2">{t('detail.issuer', { value: data.issuer || '-' })}</Typography>
+            {data.appointment_id && (
+              <>
+                <Typography variant="body2">{t('detail.appointment', { value: data.appointment_id })}</Typography>
+                <Typography variant="body2">{t('detail.appointmentDate', { value: data.appointment_date })}</Typography>
+                <Typography variant="body2">{t('detail.provider', { value: data.provider })}</Typography>
+              </>
+            )}
+            {data.status_id === 2 && (
+              <Typography variant="body2" color="text.secondary" className="no-print">
+                {data.emailed_at ? t('detail.emailed', { date: data.emailed_at }) : t('detail.notEmailed')}
+              </Typography>
+            )}
+          </Box>
 
           {/* detalle */}
           <TableContainer sx={{ mt: 3 }}>
@@ -170,7 +225,7 @@ export function DetailInvoice() {
           </Box>
         </Paper>
       )}
-      <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center', gap: 2 }}>
+      <Box className="no-print" sx={{ mt: 4, display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap' }}>
         <Button
           variant="contained"
           color="primary"
@@ -179,8 +234,24 @@ export function DetailInvoice() {
         >
           {t('common:actions.back')}
         </Button>
+        {data && (
+          <Button variant="outlined" color="secondary" startIcon={<PrintIcon />} onClick={() => window.print()}>
+            {t('detail.print')}
+          </Button>
+        )}
+        {data && (
+          <Button variant="outlined" color="secondary" startIcon={<PictureAsPdfIcon />} disabled={working} onClick={() => download(data)}>
+            {t('detail.download')}
+          </Button>
+        )}
+        {/* solo la factura en firme se manda al correo */}
+        {data && data.status_id === 2 && canInvoice && (
+          <Button variant="contained" color="secondary" startIcon={<EmailIcon />} disabled={working} onClick={() => sendEmail(data)}>
+            {t('detail.send')}
+          </Button>
+        )}
         {/* solo las facturas en Facturado se pueden anular */}
-        {data && data.status_id === 2 && (
+        {data && data.status_id === 2 && canInvoice && (
           <Button variant="outlined" color="error" startIcon={<BlockIcon />} onClick={() => setOpen(true)}>
             {t('void.button')}
           </Button>
