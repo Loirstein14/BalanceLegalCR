@@ -4,7 +4,8 @@ require_once 'vendor/autoload.php';
 /*Encabezada de las solicitudes*/
 /*CORS*/
 header("Access-Control-Allow-Origin: * ");
-header("Access-Control-Allow-Headers: *");
+//Authorization se tiene que nombrar aparte porque el * no lo incluye
+header("Access-Control-Allow-Headers: Content-Type, Authorization, Accept-Language");
 header("Access-Control-Allow-Methods: *");
 header('Content-Type: application/json');
 
@@ -16,6 +17,10 @@ require_once "controllers/core/MySqlConnect.php";
 require_once "controllers/core/Request.php";
 require_once "controllers/core/Response.php";
 require_once "controllers/core/Lang.php";
+require_once "controllers/core/Mailer.php";
+
+//Middleware
+require_once "middleware/AuthMiddleware.php";
 
 /***--- Agregar todos los modelos*/
 require_once "models/ProductModel.php";

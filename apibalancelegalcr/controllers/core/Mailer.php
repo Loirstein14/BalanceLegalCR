@@ -19,8 +19,8 @@ class Mailer
         $this->config = require $file;
     }
 
-    //enviar un correo en html y en texto
-    public function send($to, $toName, $subject, $html, $text)
+    //enviar un correo en html y en texto con adjuntos opcionales
+    public function send($to, $toName, $subject, $html, $text, $attachments = [])
     {
         $mail = new PHPMailer(true);
         try {
@@ -45,6 +45,10 @@ class Mailer
             $mail->Subject = $subject;
             $mail->Body = $html;
             $mail->AltBody = $text;
+            //cada adjunto trae el nombre y el contenido del archivo
+            foreach ($attachments as $file) {
+                $mail->addStringAttachment($file['content'], $file['name'], PHPMailer::ENCODING_BASE64, $file['type']);
+            }
             $mail->send();
             return true;
         } catch (MailException $e) {

@@ -25,17 +25,22 @@ class InvoiceModel
     private function lista($filtro, $params)
     {
         try {
-            $vSql = "SELECT i.id, i.status_id, s.name AS status, i.client_id, i.branch_id,
+            //la proforma no tiene quien la emitió por eso es LEFT JOIN
+            $vSql = "SELECT i.id, i.status_id, s.name AS status, i.client_id, i.branch_id, i.appointment_id,
                             COALESCE(i.invoice_number, CONCAT('Proforma #', i.id)) AS number,
                             DATE_FORMAT(COALESCE(i.issued_at, i.created_at), '" . Lang::sqlDate() . "') AS invoice_date,
                             COALESCE(i.issued_at, i.created_at) AS invoice_datetime,
                             CONCAT(u.first_name, ' ', u.last_name) AS client,
                             b.name AS branch,
+                            i.issued_by,
+                            CONCAT(m.first_name, ' ', m.last_name) AS issuer,
                             i.total
-                     FROM invoices i, users u, invoice_statuses s, branches b
-                     WHERE i.client_id = u.id
-                       AND i.status_id = s.id
-                       AND i.branch_id = b.id
+                     FROM invoices i
+                     JOIN users u ON i.client_id = u.id
+                     JOIN invoice_statuses s ON i.status_id = s.id
+                     JOIN branches b ON i.branch_id = b.id
+                     LEFT JOIN users m ON i.issued_by = m.id
+                     WHERE 1 = 1
                        $filtro
                      ORDER BY invoice_datetime DESC, i.id DESC;";
             $vResultado = $this->enlace->ExecuteSQL($vSql, $params);
@@ -50,6 +55,7 @@ class InvoiceModel
         try {
             $itemM = new InvoiceItemModel();
             //estos ids se ocupan para facturar la proforma
+            //la reserva y quien emite pueden venir vacíos por eso son LEFT JOIN
             $vSql = "SELECT i.id, i.status_id, i.client_id, i.branch_id, i.appointment_id,
                             COALESCE(i.invoice_number, CONCAT('Proforma #', i.id)) AS number,
                             s.name AS status,
@@ -57,16 +63,24 @@ class InvoiceModel
                             CONCAT(u.first_name, ' ', u.last_name) AS client_name,
                             u.id_number AS client_id_number,
                             u.email AS client_email,
+                            u.phone AS client_phone,
                             b.name AS branch_name, b.phone AS branch_phone,
                             b.address AS branch_address, b.email AS branch_email,
                             bs.business_name, bs.tax_rate,
+                            CONCAT(m.first_name, ' ', m.last_name) AS issuer,
+                            DATE_FORMAT(a.starts_at, '" . Lang::sqlDate() . " %H:%i') AS appointment_date,
+                            p.display_name AS provider,
+                            DATE_FORMAT(i.emailed_at, '" . Lang::sqlDate() . " %H:%i') AS emailed_at,
                             i.subtotal, i.tax_total, i.total
-                     FROM invoices i, users u, branches b, invoice_statuses s, business_settings bs
-                     WHERE i.client_id = u.id
-                       AND i.branch_id = b.id
-                       AND i.status_id = s.id
-                       AND bs.id = 1
-                       AND i.id = ?;";
+                     FROM invoices i
+                     JOIN users u ON i.client_id = u.id
+                     JOIN branches b ON i.branch_id = b.id
+                     JOIN invoice_statuses s ON i.status_id = s.id
+                     JOIN business_settings bs ON bs.id = 1
+                     LEFT JOIN users m ON i.issued_by = m.id
+                     LEFT JOIN appointments a ON i.appointment_id = a.id
+                     LEFT JOIN providers p ON a.provider_id = p.id
+                     WHERE i.id = ?;";
             $vResultado = $this->enlace->ExecuteSQL($vSql, [$id]);
             if (!empty($vResultado)) {
                 $vResultado = $vResultado[0];
@@ -292,6 +306,17 @@ class InvoiceModel
         try {
             $sql = "UPDATE invoices SET status_id = 3 WHERE appointment_id = ? AND status_id = 1;";
             return $this->enlace->executeSQL_DML($sql, [$idAppointment]);
+        } catch (Exception $e) {
+            handleException($e);
+        }
+    }
+    //marca la hora en que se envió el PDF al cliente
+    public function markEmailed($id)
+    {
+        try {
+            $sql = "UPDATE invoices SET emailed_at = NOW() WHERE id = ?;";
+            $this->enlace->executeSQL_DML($sql, [$id]);
+            return $this->get($id);
         } catch (Exception $e) {
             handleException($e);
         }

@@ -99,4 +99,9 @@ return [
     'appointment.rescheduleWindow' => 'El encargado puede reprogramar hasta 1 hora antes de la cita',
     'appointment.notesLength' => 'Las observaciones pueden tener máximo 500 caracteres',
     'status.7' => 'En proceso',
+    'invoice.emailOnly' => 'Solo se envían por correo las facturas en estado Facturado de su sucursal',
+    'invoice.pdfInvalid' => 'El archivo de la factura no es un PDF válido',
+    'invoice.emailError' => 'No se pudo enviar el correo, revise la configuración del correo',
+    'invoice.emailSubject' => 'Factura {number} de Balance Legal CR',
+    'invoice.emailText' => 'Hola {client}, adjuntamos su factura {number} en PDF. Gracias por confiar en nosotros.',
 ];

@@ -99,4 +99,9 @@ return [
     'appointment.rescheduleWindow' => 'The manager can reschedule up to 1 hour before the appointment',
     'appointment.notesLength' => 'Notes can have up to 500 characters',
     'status.7' => 'In progress',
+    'invoice.emailOnly' => 'Only Invoiced invoices from your branch can be emailed',
+    'invoice.pdfInvalid' => 'The invoice file is not a valid PDF',
+    'invoice.emailError' => 'The email could not be sent, check the mail settings',
+    'invoice.emailSubject' => 'Invoice {number} from Balance Legal CR',
+    'invoice.emailText' => 'Hello {client}, your invoice {number} is attached as a PDF. Thank you for trusting us.',
 ];
