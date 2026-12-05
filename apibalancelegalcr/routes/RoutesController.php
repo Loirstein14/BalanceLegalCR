@@ -48,6 +48,8 @@ class RoutesController
         $this->addProtectedRoute('GET', 'invoice', 'header', [$admin, $manager]);
         $this->addProtectedRoute('POST', 'invoice', '*', [$admin, $manager]);
         $this->addProtectedRoute('PUT', 'invoice', '*', [$admin, $manager]);
+        //el dashboard filtra la sucursal del encargado en el controlador
+        $this->addProtectedRoute('GET', 'dashboard', '*', [$admin, $manager]);
         //usuarios el login y el registro son públicos
         $this->addProtectedRoute('GET', 'user', '*', [$admin]);
         $this->addProtectedRoute('GET', 'user', 'allcustomer', [$admin, $manager]);
