@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
@@ -11,30 +11,53 @@ import Tooltip from '@mui/material/Tooltip';
 import MenuIcon from '@mui/icons-material/Menu';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ListSubheader from '@mui/material/ListSubheader';
+import Divider from '@mui/material/Divider';
+import AccountCircle from '@mui/icons-material/AccountCircle';
 import { Link } from 'react-router-dom';
 import logoBlanco from '../../assets/logo-balance-legal-blanco.png';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from './LanguageSelector';
+import { UserContext } from '../../context/UserContext';
 
-//enlaces del menú principal con la llave del texto
+//nombres de los roles iguales a la tabla roles
+const ADMIN = 'Administrador';
+const MANAGER = 'Encargado';
+const CLIENT = 'Cliente';
+
+//enlaces del menú principal sin roles es público
 const navItems = [
   { name: 'nav.products', link: '/product' }, //catálogo en cards
   { name: 'nav.services', link: '/service' },
-  { name: 'nav.invoices', link: '/invoice' },
-  { name: 'nav.appointments', link: '/appointment' },
+  { name: 'nav.appointments', link: '/appointment', roles: [ADMIN, MANAGER, CLIENT] },
+  { name: 'nav.agenda', link: '/agenda', roles: [ADMIN, MANAGER] },
+  { name: 'nav.invoices', link: '/invoice', roles: [ADMIN, MANAGER, CLIENT] },
 ];
 
 //submenú de mantenimientos
 const maintenanceItems = [
-  { name: 'nav.products', link: '/product-table' },
-  { name: 'nav.services', link: '/service-table' },
-  { name: 'nav.branches', link: '/branch-table' },
-  { name: 'nav.schedules', link: '/schedule-table' },
-  { name: 'nav.blocks', link: '/block-table' },
+  { name: 'nav.products', link: '/product-table', roles: [ADMIN] },
+  { name: 'nav.services', link: '/service-table', roles: [ADMIN] },
+  { name: 'nav.branches', link: '/branch-table', roles: [ADMIN] },
+  { name: 'nav.schedules', link: '/schedule-table', roles: [ADMIN, MANAGER] },
+  { name: 'nav.blocks', link: '/block-table', roles: [ADMIN, MANAGER] },
+  { name: 'nav.users', link: '/user-table', roles: [ADMIN] },
 ];
 
 export default function Header() {
   const { t } = useTranslation();
+  const { decodeToken, autorize } = useContext(UserContext);
+  const userData = decodeToken();
+  //se enseña si es público o si el rol está en la lista
+  const visible = (item) => !item.roles || autorize({ requiredRoles: item.roles });
+  const navVisible = navItems.filter(visible);
+  const maintenanceVisible = maintenanceItems.filter(visible);
+
+  //menú del usuario
+  const [anchorElUser, setAnchorElUser] = React.useState(null);
+  const handleCloseUserMenu = () => {
+    setAnchorElUser(null);
+  };
+
   //menú principal responsivo
   const [anchorElPrincipal, setAnchorElPrincipal] = React.useState(null);
 
@@ -52,7 +75,7 @@ export default function Header() {
   };
 
   return (
-    <Box sx={{ flexGrow: 1 }}>
+    <Box className="no-print" sx={{ flexGrow: 1 }}>
       <AppBar position="static" color="primary">
         <Toolbar>
           {/* menú para pantallas pequeñas */}
@@ -76,13 +99,13 @@ export default function Header() {
             onClose={handleClosePrincipalMenu}
             sx={{ display: { xs: 'block', md: 'none' } }}
           >
-            {navItems.map((item, index) => (
+            {navVisible.map((item, index) => (
               <MenuItem key={index} component={Link} to={item.link} onClick={handleClosePrincipalMenu}>
                 <Typography sx={{ textAlign: 'center' }}>{t(item.name)}</Typography>
               </MenuItem>
             ))}
-            <ListSubheader>{t('nav.maintenance')}</ListSubheader>
-            {maintenanceItems.map((item) => (
+            {maintenanceVisible.length > 0 && <ListSubheader>{t('nav.maintenance')}</ListSubheader>}
+            {maintenanceVisible.map((item) => (
               <MenuItem key={item.link} component={Link} to={item.link} onClick={handleClosePrincipalMenu}>
                 <Typography sx={{ textAlign: 'center' }}>{t(item.name)}</Typography>
               </MenuItem>
@@ -105,20 +128,22 @@ export default function Header() {
 
           {/* menú para pantallas grandes */}
           <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
-            {navItems.map((item, index) => (
+            {navVisible.map((item, index) => (
               <Button key={index} component={Link} to={item.link} color="inherit">
                 {t(item.name)}
               </Button>
             ))}
-            <Button
-              color="inherit"
-              endIcon={<ArrowDropDownIcon />}
-              aria-controls="menu-maintenance"
-              aria-haspopup="true"
-              onClick={(event) => setAnchorElMaintenance(event.currentTarget)}
-            >
-              {t('nav.maintenance')}
-            </Button>
+            {maintenanceVisible.length > 0 && (
+              <Button
+                color="inherit"
+                endIcon={<ArrowDropDownIcon />}
+                aria-controls="menu-maintenance"
+                aria-haspopup="true"
+                onClick={(event) => setAnchorElMaintenance(event.currentTarget)}
+              >
+                {t('nav.maintenance')}
+              </Button>
+            )}
             <Menu
               id="menu-maintenance"
               anchorEl={anchorElMaintenance}
@@ -127,16 +152,52 @@ export default function Header() {
               anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
               transformOrigin={{ vertical: 'top', horizontal: 'left' }}
             >
-              {maintenanceItems.map((item) => (
+              {maintenanceVisible.map((item) => (
                 <MenuItem key={item.link} component={Link} to={item.link} onClick={handleCloseMaintenanceMenu}>
                   {t(item.name)}
                 </MenuItem>
               ))}
             </Menu>
           </Box>
-          {/* selector de idioma a la derecha */}
-          <Box sx={{ ml: 'auto' }}>
+          {/* selector de idioma y usuario a la derecha */}
+          <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
             <LanguageSelector />
+            <Tooltip title={userData.rol ? userData.email : t('user:login.title')}>
+              <IconButton color="inherit" aria-controls="menu-user" aria-haspopup="true" onClick={(event) => setAnchorElUser(event.currentTarget)}>
+                <AccountCircle />
+              </IconButton>
+            </Tooltip>
+            <Menu
+              id="menu-user"
+              anchorEl={anchorElUser}
+              open={Boolean(anchorElUser)}
+              onClose={handleCloseUserMenu}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              {userData.rol
+                ? [
+                    <MenuItem key="info" disabled sx={{ flexDirection: 'column', alignItems: 'flex-start', opacity: '1 !important' }}>
+                      <Typography variant="subtitle2">{userData.name}</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {t(`user:roles.${userData.rol.id}`, { defaultValue: userData.rol.name })}
+                        {userData.branch ? ' · ' + userData.branch : ''}
+                      </Typography>
+                    </MenuItem>,
+                    <Divider key="divider" />,
+                    <MenuItem key="logout" component={Link} to="/user/logout" onClick={handleCloseUserMenu}>
+                      {t('user:menu.logout')}
+                    </MenuItem>,
+                  ]
+                : [
+                    <MenuItem key="login" component={Link} to="/user/login" onClick={handleCloseUserMenu}>
+                      {t('user:menu.login')}
+                    </MenuItem>,
+                    <MenuItem key="signup" component={Link} to="/user/create" onClick={handleCloseUserMenu}>
+                      {t('user:menu.signup')}
+                    </MenuItem>,
+                  ]}
+            </Menu>
           </Box>
         </Toolbar>
       </AppBar>

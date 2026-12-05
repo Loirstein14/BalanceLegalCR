@@ -8,6 +8,7 @@ export function Footer() {
   const { t } = useTranslation();
   return (
     <Toolbar
+      className="no-print"
       sx={{
         px: 2,
         position: "fixed",

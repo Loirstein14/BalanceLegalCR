@@ -4,3 +4,13 @@ body{
   min-height: 100vh; 
   overflow-x: hidden; 
 }
+
+/* al imprimir solo sale el comprobante */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
