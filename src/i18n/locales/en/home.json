@@ -1,17 +1,30 @@
 {
   "intro": "Legal and notary services with personal attention. Book an appointment with the lawyer of your choice and browse our products.",
-  "sections": {
-    "products": {
-      "title": "Products",
-      "text": "Certifications, certified copies and legal books."
-    },
-    "invoices": {
-      "title": "Invoices",
-      "text": "Invoice history with details and totals."
-    },
-    "appointments": {
-      "title": "Appointments",
-      "text": "Branch appointments with their status and details."
-    }
+  "actions": {
+    "signup": "Create account",
+    "login": "Log in",
+    "book": "Book an appointment",
+    "myAppointments": "My bookings",
+    "dashboard": "Go to dashboard",
+    "agenda": "View the agenda",
+    "reports": "View reports"
+  },
+  "about": {
+    "title": "About us",
+    "text": "Balance Legal is a law and notary firm that helps people and companies with legal advice, deeds, divorces, labor law and notary procedures. We serve in person, online or at your home from our branches."
+  },
+  "services": {
+    "title": "Our services",
+    "text": "Choose the service, branch and time that works best for you.",
+    "link": "See all services"
+  },
+  "products": {
+    "title": "Best-selling products",
+    "text": "Certifications, certified copies and legal books.",
+    "link": "See all products"
+  },
+  "branches": {
+    "title": "Our branches",
+    "text": "Visit or call the branch closest to you."
   }
 }

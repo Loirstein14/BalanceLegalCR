@@ -1,17 +1,30 @@
 {
   "intro": "Servicios legales y notariales con atención personalizada. Reserve su cita con el abogado de su preferencia y consulte nuestros productos.",
-  "sections": {
-    "products": {
-      "title": "Productos",
-      "text": "Certificaciones, copias certificadas y libros legales."
-    },
-    "invoices": {
-      "title": "Facturas",
-      "text": "Historial de facturas con su detalle y totales."
-    },
-    "appointments": {
-      "title": "Reservas",
-      "text": "Citas de la sucursal con su estado y detalle."
-    }
+  "actions": {
+    "signup": "Crear cuenta",
+    "login": "Iniciar sesión",
+    "book": "Reservar una cita",
+    "myAppointments": "Mis reservas",
+    "dashboard": "Ir al dashboard",
+    "agenda": "Ver la agenda",
+    "reports": "Ver reportes"
+  },
+  "about": {
+    "title": "Quiénes somos",
+    "text": "Balance Legal es un bufete de abogados y notarios que acompaña a personas y empresas en consultas legales, escrituras, divorcios, derecho laboral y trámites notariales. Atendemos de forma presencial, virtual o a domicilio en nuestras sucursales."
+  },
+  "services": {
+    "title": "Nuestros servicios",
+    "text": "Escoja el servicio, la sucursal y la hora que mejor le funcione.",
+    "link": "Ver todos los servicios"
+  },
+  "products": {
+    "title": "Productos más vendidos",
+    "text": "Certificaciones, copias certificadas y libros legales.",
+    "link": "Ver todos los productos"
+  },
+  "branches": {
+    "title": "Nuestras sucursales",
+    "text": "Visítenos o llámenos a la sucursal más cercana."
   }
 }
