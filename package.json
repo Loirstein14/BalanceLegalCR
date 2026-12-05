@@ -33,6 +33,7 @@
     "react-hook-form": "^7.89.0",
     "react-hot-toast": "^2.6.1",
     "react-i18next": "^18.0.3",
+    "recharts": "^3.11.3",
     "styled-components": "^6.5.3",
     "yup": "^1.7.1"
   },

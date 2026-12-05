@@ -26,6 +26,7 @@ const CLIENT = 'Cliente';
 
 //enlaces del menú principal sin roles es público
 const navItems = [
+  { name: 'nav.dashboard', link: '/dashboard', roles: [ADMIN, MANAGER] },
   { name: 'nav.products', link: '/product' }, //catálogo en cards
   { name: 'nav.services', link: '/service' },
   { name: 'nav.appointments', link: '/appointment', roles: [ADMIN, MANAGER, CLIENT] },

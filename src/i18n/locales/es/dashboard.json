@@ -1,0 +1,29 @@
+{
+  "title": "Dashboard",
+  "subtitleAll": "Todas las sucursales",
+  "subtitleBranch": "Sucursal {{branch}}",
+  "date": "Fecha",
+  "stats": {
+    "appointments": "Citas del {{date}}",
+    "completed": "Citas completadas ese día",
+    "income": "Ingresos del mes (facturado)",
+    "invoices": "Facturas emitidas en el mes"
+  },
+  "charts": {
+    "byStatus": "Citas por estado del {{date}}",
+    "byBranch": "Citas por sucursal del {{date}}",
+    "noCancelled": "Sin contar las canceladas",
+    "topProducts": "Top 3 productos más vendidos",
+    "topServices": "Top 3 servicios más vendidos",
+    "soldNote": "Cantidad vendida en facturas en estado Facturado"
+  },
+  "tooltip": {
+    "appointments": "Citas",
+    "quantity": "Vendidos",
+    "sold": "{{quantity}} por {{total}}"
+  },
+  "empty": {
+    "day": "No hay citas para esta fecha",
+    "sales": "Todavía no hay ventas facturadas"
+  }
+}

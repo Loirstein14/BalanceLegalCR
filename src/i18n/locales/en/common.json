@@ -11,7 +11,8 @@
     "schedules": "Schedules",
     "blocks": "Blocks",
     "agenda": "Calendar",
-    "users": "Users"
+    "users": "Users",
+    "dashboard": "Dashboard"
   },
   "language": {
     "label": "Language"

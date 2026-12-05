@@ -36,141 +36,99 @@ import TableBlocks from './components/Block/TableBlocks';
 import { DetailBlock } from './components/Block/DetailBlock';
 import { CreateBlock } from './components/Block/CreateBlock';
 import { UpdateBlock } from './components/Block/UpdateBlock';
+import UserProvider from './components/User/UserProvider';
+import { Auth } from './components/User/Auth';
+import { Login } from './components/User/Login';
+import { Logout } from './components/User/Logout';
+import { Signup } from './components/User/Signup';
+import { Unauthorized } from './components/User/Unauthorized';
+import TableUsers from './components/User/TableUsers';
+import { WeekAgenda } from './components/Agenda/WeekAgenda';
+import { Dashboard } from './components/Dashboard/Dashboard';
 
-const rutas = createBrowserRouter( 
-  [     { 
-      element: <App />,       
-      children: [ 
-        { 
-          path: '/', 
-          element: <Home /> 
-        },
-        {
-          path: '/product',
-          element: <CatalogProducts />
-        },
-        {
-          path: '/product/:id',
-          element: <DetailProduct />
-        },
-        {
-          path: '/product-table',
-          element: <TableProducts />
-        },
-        {
-          path: '/product/create',
-          element: <CreateProduct />
-        },
-        {
-          path: '/product/update/:id',
-          element: <UpdateProduct />
-        },
-        {
-          path: '/invoice',
-          element: <TableInvoices />
-        },
-        {
-          path: '/invoice/create',
-          element: <CreateInvoice />
-        },
-        {
-          path: '/invoice/issue/:id',
-          element: <CreateInvoice />
-        },
-        {
-          path: '/invoice/:id',
-          element: <DetailInvoice />
-        },
-        {
-          path: '/appointment',
-          element: <ListAppointments />
-        },
-        {
-          path: '/appointment/create',
-          element: <CreateAppointment />
-        },
-        {
-          path: '/appointment/:id',
-          element: <DetailAppointment />
-        },
-        {
-          path: '/service',
-          element: <CatalogServices />
-        },
-        {
-          path: '/service-table',
-          element: <TableServices />
-        },
-        {
-          path: '/service/create',
-          element: <CreateService />
-        },
-        {
-          path: '/service/update/:id',
-          element: <UpdateService />
-        },
-        {
-          path: '/service/:id',
-          element: <DetailService />
-        },
-        {
-          path: '/branch-table',
-          element: <TableBranches />
-        },
-        {
-          path: '/branch/create',
-          element: <CreateBranch />
-        },
-        {
-          path: '/branch/update/:id',
-          element: <UpdateBranch />
-        },
-        {
-          path: '/branch/:id',
-          element: <DetailBranch />
-        },
-        {
-          path: '/schedule-table',
-          element: <TableSchedules />
-        },
-        {
-          path: '/schedule/create',
-          element: <CreateSchedule />
-        },
-        {
-          path: '/schedule/update/:id',
-          element: <UpdateSchedule />
-        },
-        {
-          path: '/schedule/:id',
-          element: <DetailSchedule />
-        },
-        {
-          path: '/block-table',
-          element: <TableBlocks />
-        },
-        {
-          path: '/block/create',
-          element: <CreateBlock />
-        },
-        {
-          path: '/block/update/:id',
-          element: <UpdateBlock />
-        },
-        {
-          path: '/block/:id',
-          element: <DetailBlock />
-        },
-        {
-          path: '*',
-          element: <PageNotFound />
-        },
+//nombres de los roles iguales a la tabla roles
+const ADMIN = 'Administrador';
+const MANAGER = 'Encargado';
+const CLIENT = 'Cliente';
 
-      ], 
-    }, 
-  ], ); 
-createRoot(document.getElementById('root')).render( 
-  <StrictMode> 
-      <RouterProvider router={rutas} /> 
-  </StrictMode>, 
-); 
+
+const rutas = createBrowserRouter([
+  {
+    element: <App />,
+    children: [
+      //rutas públicas
+      { path: '/', element: <Home /> },
+      { path: '/product', element: <CatalogProducts /> },
+      { path: '/product/:id', element: <DetailProduct /> },
+      { path: '/service', element: <CatalogServices /> },
+      { path: '/service/:id', element: <DetailService /> },
+      { path: '/user/login', element: <Login /> },
+      { path: '/user/logout', element: <Logout /> },
+      { path: '/user/create', element: <Signup /> },
+      { path: '/unauthorized', element: <Unauthorized /> },
+      //grupo 1 solo el administrador
+      {
+        path: '/',
+        element: <Auth requiredRoles={[ADMIN]} />,
+        children: [
+          { path: '/product-table', element: <TableProducts /> },
+          { path: '/product/create', element: <CreateProduct /> },
+          { path: '/product/update/:id', element: <UpdateProduct /> },
+          { path: '/service-table', element: <TableServices /> },
+          { path: '/service/create', element: <CreateService /> },
+          { path: '/service/update/:id', element: <UpdateService /> },
+          { path: '/branch-table', element: <TableBranches /> },
+          { path: '/branch/create', element: <CreateBranch /> },
+          { path: '/branch/update/:id', element: <UpdateBranch /> },
+          { path: '/branch/:id', element: <DetailBranch /> },
+          { path: '/user-table', element: <TableUsers /> },
+        ],
+      },
+      //grupo 2 administrador y encargado agenda horarios bloqueos y facturar
+      {
+        path: '/',
+        element: <Auth requiredRoles={[ADMIN, MANAGER]} />,
+        children: [
+          { path: '/dashboard', element: <Dashboard /> },
+          { path: '/agenda', element: <WeekAgenda /> },
+          { path: '/schedule-table', element: <TableSchedules /> },
+          { path: '/schedule/create', element: <CreateSchedule /> },
+          { path: '/schedule/update/:id', element: <UpdateSchedule /> },
+          { path: '/schedule/:id', element: <DetailSchedule /> },
+          { path: '/block-table', element: <TableBlocks /> },
+          { path: '/block/create', element: <CreateBlock /> },
+          { path: '/block/update/:id', element: <UpdateBlock /> },
+          { path: '/block/:id', element: <DetailBlock /> },
+          { path: '/invoice/create', element: <CreateInvoice /> },
+          { path: '/invoice/issue/:id', element: <CreateInvoice /> },
+        ],
+      },
+      //grupo 3 encargado y cliente reservan
+      {
+        path: '/',
+        element: <Auth requiredRoles={[MANAGER, CLIENT]} />,
+        children: [{ path: '/appointment/create', element: <CreateAppointment /> }],
+      },
+      //grupo 4 los tres roles y la API filtra según el rol
+      {
+        path: '/',
+        element: <Auth requiredRoles={[ADMIN, MANAGER, CLIENT]} />,
+        children: [
+          { path: '/appointment', element: <ListAppointments /> },
+          { path: '/appointment/:id', element: <DetailAppointment /> },
+          { path: '/invoice', element: <TableInvoices /> },
+          { path: '/invoice/:id', element: <DetailInvoice /> },
+        ],
+      },
+      { path: '*', element: <PageNotFound /> },
+    ],
+  },
+]);
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    {/* el usuario se puede leer en toda la app */}
+    <UserProvider>
+      <RouterProvider router={rutas} />
+    </UserProvider>
+  </StrictMode>,
+);

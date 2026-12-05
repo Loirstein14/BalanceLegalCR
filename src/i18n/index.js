@@ -11,6 +11,9 @@ import esSchedule from './locales/es/schedule.json';
 import esBlock from './locales/es/block.json';
 import esAppointment from './locales/es/appointment.json';
 import esInvoice from './locales/es/invoice.json';
+import esUser from './locales/es/user.json';
+import esAgenda from './locales/es/agenda.json';
+import esDashboard from './locales/es/dashboard.json';
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
 import enProduct from './locales/en/product.json';
@@ -20,6 +23,9 @@ import enSchedule from './locales/en/schedule.json';
 import enBlock from './locales/en/block.json';
 import enAppointment from './locales/en/appointment.json';
 import enInvoice from './locales/en/invoice.json';
+import enUser from './locales/en/user.json';
+import enAgenda from './locales/en/agenda.json';
+import enDashboard from './locales/en/dashboard.json';
 
 //textos de cada idioma separados por módulo
 const resources = {
@@ -33,6 +39,9 @@ const resources = {
     block: esBlock,
     appointment: esAppointment,
     invoice: esInvoice,
+    user: esUser,
+    agenda: esAgenda,
+    dashboard: esDashboard,
   },
   en: {
     common: enCommon,
@@ -44,6 +53,9 @@ const resources = {
     block: enBlock,
     appointment: enAppointment,
     invoice: enInvoice,
+    user: enUser,
+    agenda: enAgenda,
+    dashboard: enDashboard,
   },
 };
 

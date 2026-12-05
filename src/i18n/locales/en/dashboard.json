@@ -1,0 +1,29 @@
+{
+  "title": "Dashboard",
+  "subtitleAll": "All branches",
+  "subtitleBranch": "Branch {{branch}}",
+  "date": "Date",
+  "stats": {
+    "appointments": "Appointments on {{date}}",
+    "completed": "Completed that day",
+    "income": "Month income (invoiced)",
+    "invoices": "Invoices issued this month"
+  },
+  "charts": {
+    "byStatus": "Appointments by status on {{date}}",
+    "byBranch": "Appointments by branch on {{date}}",
+    "noCancelled": "Cancelled ones are not counted",
+    "topProducts": "Top 3 best-selling products",
+    "topServices": "Top 3 best-selling services",
+    "soldNote": "Quantity sold on Invoiced invoices"
+  },
+  "tooltip": {
+    "appointments": "Appointments",
+    "quantity": "Sold",
+    "sold": "{{quantity}} for {{total}}"
+  },
+  "empty": {
+    "day": "There are no appointments on this date",
+    "sales": "There are no invoiced sales yet"
+  }
+}
