@@ -3,7 +3,7 @@ import axios from 'axios';
 const BASE_URL = import.meta.env.VITE_BASE_URL + 'appointment';
 
 class AppointmentService {
-  //historial del encargado
+  //reservas según el rol
   getAppointments() {
     return axios.get(BASE_URL);
   }
@@ -15,9 +15,9 @@ class AppointmentService {
   getManager() {
     return axios.get(BASE_URL + '/manager');
   }
-  //horas libres de un servicio en una fecha
-  getAvailableHours(date, ServiceId) {
-    return axios.get(BASE_URL + '/availableHours/' + date + '/' + ServiceId);
+  //horas libres de un servicio en una fecha y el cliente manda la sucursal
+  getAvailableHours(date, ServiceId, BranchId) {
+    return axios.get(BASE_URL + '/availableHours/' + date + '/' + ServiceId + (BranchId ? '/' + BranchId : ''));
   }
   //estado inicial de la reserva
   getInitialStatus() {
@@ -32,6 +32,30 @@ class AppointmentService {
     return axios({
       method: 'put',
       url: BASE_URL,
+      data: JSON.stringify(Appointment),
+    });
+  }
+  //el cliente cancela su reserva
+  cancelAppointment(Appointment) {
+    return axios({
+      method: 'put',
+      url: BASE_URL + '/cancel',
+      data: JSON.stringify(Appointment),
+    });
+  }
+  //horario bloqueos y citas de la semana
+  getAgenda(BranchId, weekStart) {
+    return axios.get(BASE_URL + '/agenda/' + BranchId + '/' + weekStart);
+  }
+  //horas libres para reprogramar sin contar la misma reserva
+  getRescheduleHours(AppointmentId, date, ServiceId) {
+    return axios.get(BASE_URL + '/rescheduleHours/' + AppointmentId + '/' + date + '/' + ServiceId);
+  }
+  //el encargado cambia fecha hora o servicio
+  rescheduleAppointment(Appointment) {
+    return axios({
+      method: 'put',
+      url: BASE_URL + '/reschedule',
       data: JSON.stringify(Appointment),
     });
   }

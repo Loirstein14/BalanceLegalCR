@@ -13,7 +13,13 @@
     "reminder": "Reminder",
     "cancellationReason": "Cancellation reason",
     "createdDate": "Registration date",
-    "appointmentDate": "Appointment date"
+    "appointmentDate": "Appointment date",
+    "notes": "Notes",
+    "modality": "Modality",
+    "duration": "Duration",
+    "phone": "Phone",
+    "idNumber": "ID number",
+    "address": "Address"
   },
   "questions": {
     "1": "Briefly describe the reason for your consultation",
@@ -25,25 +31,43 @@
     "title": "Appointment History · {{branch}}",
     "allClients": "All",
     "new": "New appointment",
-    "empty": "No appointments match those filters"
+    "empty": "No appointments match those filters",
+    "titleAll": "Bookings from all branches",
+    "titleMine": "My bookings",
+    "allStatuses": "All",
+    "allServices": "All"
   },
   "detail": {
     "title": "Appointment #{{id}}",
     "created": "Created on {{date}}",
     "reminderSent": "Sent on {{date}}",
     "reminderPending": "Pending",
-    "questions": "Booking questions"
+    "questions": "Booking questions",
+    "print": "Print",
+    "clientSection": "Client information",
+    "appointmentSection": "Appointment information",
+    "invoiceSection": "Billing detail",
+    "invoiceInfo": "{{number}} · {{status}}",
+    "description": "Description",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price",
+    "lineTotal": "Subtotal",
+    "subtotal": "Subtotal",
+    "tax": "Tax ({{rate}}%)",
+    "total": "Total",
+    "noNotes": "No notes"
   },
   "form": {
     "title": "Book Appointment",
     "status": "Status: {{status}}",
     "hoursHelp": "Choose the service and the date to see the available times",
-    "questions": "Case questions"
+    "questions": "Case questions",
+    "notesHelp": "Optional, up to 500 characters"
   },
   "status": {
     "title": "Change status",
     "new": "New status",
-    "rules": "It can be cancelled up to 1 hour before, and marked Completed or No-show once the appointment has started",
+    "rules": "It can be cancelled up to 1 hour before, set In progress from 30 minutes before, and marked Completed or No-show once the appointment has started",
     "final": "This appointment is already {{status}} and its status cannot be changed",
     "changed": "Appointment #{{id}} is now {{status}}",
     "error": "Could not change the status"
@@ -60,11 +84,33 @@
     "statusRequired": "Status is required",
     "reasonRequired": "Write the cancellation reason",
     "reasonMin": "5 characters minimum",
-    "reasonMax": "255 characters maximum"
+    "reasonMax": "255 characters maximum",
+    "notesMax": "Up to 500 characters"
   },
   "messages": {
     "created": "Appointment #{{id}} booked for {{client}} on {{date}}, {{time}}. Proforma #{{invoice}} was created",
     "createError": "Could not book the appointment",
     "hoursError": "Could not load the available times"
+  },
+  "cancel": {
+    "title": "Cancel my booking",
+    "submit": "Cancel booking",
+    "rules": "You can cancel up to 24 hours before the appointment",
+    "done": "Booking #{{id}} was cancelled"
+  },
+  "summary": {
+    "title": "Booking summary",
+    "price": "Service price",
+    "tax": "Tax ({{rate}}%)",
+    "total": "Estimated total",
+    "note": "A proforma invoice with this amount is created when you confirm"
+  },
+  "reschedule": {
+    "title": "Reschedule",
+    "open": "Reschedule appointment",
+    "rules": "It can be rescheduled up to 1 hour before. The proforma is updated if the service changes",
+    "newDate": "New date",
+    "done": "Appointment #{{id}} was rescheduled to {{date}}, {{time}}",
+    "error": "The appointment could not be rescheduled"
   }
 }

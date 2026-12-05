@@ -9,7 +9,9 @@
     "maintenance": "Mantenimientos",
     "branches": "Sucursales",
     "schedules": "Horarios",
-    "blocks": "Bloqueos"
+    "blocks": "Bloqueos",
+    "agenda": "Agenda",
+    "users": "Usuarios"
   },
   "language": {
     "label": "Idioma"
@@ -95,7 +97,8 @@
     "3": "Reprogramada",
     "4": "Completada",
     "5": "Cancelada",
-    "6": "No asistió"
+    "6": "No asistió",
+    "7": "En proceso"
   },
   "invoiceStatus": {
     "1": "Proforma",

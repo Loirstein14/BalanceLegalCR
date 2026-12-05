@@ -13,7 +13,13 @@
     "reminder": "Recordatorio",
     "cancellationReason": "Motivo de cancelación",
     "createdDate": "Fecha de registro",
-    "appointmentDate": "Fecha de la cita"
+    "appointmentDate": "Fecha de la cita",
+    "notes": "Observaciones",
+    "modality": "Modalidad",
+    "duration": "Duración",
+    "phone": "Teléfono",
+    "idNumber": "Cédula",
+    "address": "Dirección"
   },
   "questions": {
     "1": "Describa brevemente el motivo de su consulta",
@@ -25,25 +31,43 @@
     "title": "Historial de Reservas · {{branch}}",
     "allClients": "Todos",
     "new": "Nueva reserva",
-    "empty": "No hay reservas con esos filtros"
+    "empty": "No hay reservas con esos filtros",
+    "titleAll": "Reservas de todas las sucursales",
+    "titleMine": "Mis reservas",
+    "allStatuses": "Todos",
+    "allServices": "Todos"
   },
   "detail": {
     "title": "Reserva #{{id}}",
     "created": "Generada el {{date}}",
     "reminderSent": "Enviado el {{date}}",
     "reminderPending": "Pendiente",
-    "questions": "Preguntas de la reserva"
+    "questions": "Preguntas de la reserva",
+    "print": "Imprimir",
+    "clientSection": "Datos del cliente",
+    "appointmentSection": "Datos de la cita",
+    "invoiceSection": "Detalle de cobro",
+    "invoiceInfo": "{{number}} · {{status}}",
+    "description": "Descripción",
+    "quantity": "Cantidad",
+    "unitPrice": "Precio unitario",
+    "lineTotal": "Subtotal",
+    "subtotal": "Subtotal",
+    "tax": "Impuesto ({{rate}}%)",
+    "total": "Total",
+    "noNotes": "Sin observaciones"
   },
   "form": {
     "title": "Registrar Reserva",
     "status": "Estado: {{status}}",
     "hoursHelp": "Escoja el servicio y la fecha para ver las horas disponibles",
-    "questions": "Preguntas del caso"
+    "questions": "Preguntas del caso",
+    "notesHelp": "Opcional, máximo 500 caracteres"
   },
   "status": {
     "title": "Cambiar estado",
     "new": "Nuevo estado",
-    "rules": "Se cancela hasta 1 hora antes y se marca Completada o No asistió cuando la cita ya empezó",
+    "rules": "Se cancela hasta 1 hora antes, pasa a En proceso desde 30 minutos antes y se marca Completada o No asistió cuando la cita ya empezó",
     "final": "Esta reserva ya está {{status}} y no se puede cambiar de estado",
     "changed": "La reserva #{{id}} quedó {{status}}",
     "error": "No se pudo cambiar el estado"
@@ -60,11 +84,33 @@
     "statusRequired": "El estado es requerido",
     "reasonRequired": "Escriba el motivo de la cancelación",
     "reasonMin": "Mínimo 5 caracteres",
-    "reasonMax": "Máximo 255 caracteres"
+    "reasonMax": "Máximo 255 caracteres",
+    "notesMax": "Máximo 500 caracteres"
   },
   "messages": {
     "created": "Reserva #{{id}} registrada para {{client}} el {{date}} de {{time}}. Se generó la proforma #{{invoice}}",
     "createError": "No se pudo registrar la reserva",
     "hoursError": "No se pudieron cargar las horas"
+  },
+  "cancel": {
+    "title": "Cancelar mi reserva",
+    "submit": "Cancelar reserva",
+    "rules": "Puede cancelar hasta 24 horas antes de la cita",
+    "done": "La reserva #{{id}} quedó cancelada"
+  },
+  "summary": {
+    "title": "Resumen de la reservación",
+    "price": "Precio del servicio",
+    "tax": "Impuesto ({{rate}}%)",
+    "total": "Total estimado",
+    "note": "Al confirmar se genera una factura proforma con este monto"
+  },
+  "reschedule": {
+    "title": "Reprogramar",
+    "open": "Reprogramar cita",
+    "rules": "Se puede reprogramar hasta 1 hora antes. La proforma se actualiza si cambia el servicio",
+    "newDate": "Nueva fecha",
+    "done": "La reserva #{{id}} quedó reprogramada para el {{date}} de {{time}}",
+    "error": "No se pudo reprogramar la reserva"
   }
 }

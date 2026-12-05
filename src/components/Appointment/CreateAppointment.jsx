@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
@@ -25,18 +25,32 @@ import QuestionService from '../../services/QuestionService';
 import { SelectClient } from './Form/SelectClient';
 import { SelectBranchService } from './Form/SelectBranchService';
 import { SelectAvailableHour } from './Form/SelectAvailableHour';
+import BranchService from '../../services/BranchService';
+import { SelectBranch } from '../Schedule/Form/SelectBranch';
+import { UserContext } from '../../context/UserContext';
+import { AppointmentSummary } from './Form/AppointmentSummary';
 
-//registrar reserva del encargado
+//registrar reserva del encargado o del cliente
 export function CreateAppointment() {
   const navigate = useNavigate();
   const { t } = useTranslation('appointment');
+  const { decodeToken, autorize } = useContext(UserContext);
+  const userData = decodeToken();
+  //el cliente escoge la sucursal y el encargado usa la suya
+  const isClient = autorize({ requiredRoles: ['Cliente'] });
   //fecha de hoy en los dos formatos
   const today = format(new Date(), 'yyyy-MM-dd');
   const todayText = format(new Date(), t('common:dateFormat'));
 
   //validaciones
   const appointmentSchema = yup.object({
-    client_id: yup.number().typeError(t('validation.clientSelect')).required(t('validation.clientRequired')),
+    //el cliente no escoge cliente y el encargado no escoge sucursal
+    client_id: isClient
+      ? yup.mixed().notRequired()
+      : yup.number().typeError(t('validation.clientSelect')).required(t('validation.clientRequired')),
+    branch_id: isClient
+      ? yup.number().typeError(t('common:range.branchSelect')).required(t('common:range.branchRequired'))
+      : yup.mixed().notRequired(),
     service_id: yup.number().typeError(t('validation.serviceSelect')).required(t('validation.serviceRequired')),
     date: yup
       .string()
@@ -65,6 +79,8 @@ export function CreateAppointment() {
           }),
       }),
     ),
+    //observaciones opcionales
+    notes: yup.string().trim().max(500, t('validation.notesMax')),
   });
   const {
     control,
@@ -75,10 +91,12 @@ export function CreateAppointment() {
   } = useForm({
     defaultValues: {
       client_id: '',
+      branch_id: '',
       service_id: '',
       date: '',
       start_time: '',
       answers: [],
+      notes: '',
     },
     resolver: yupResolver(appointmentSchema),
   });
@@ -90,6 +108,7 @@ export function CreateAppointment() {
   const [manager, setManager] = useState(null);
   const [dataServices, setDataServices] = useState([]);
   useEffect(() => {
+    if (isClient) return;
     AppointmentService.getManager()
       .then((response) => {
         console.log(response);
@@ -104,7 +123,31 @@ export function CreateAppointment() {
         console.log(error);
         setError(error);
       });
-  }, []);
+  }, [isClient]);
+
+  //el cliente escoge entre todas las sucursales
+  const [dataBranches, setDataBranches] = useState([]);
+  useEffect(() => {
+    if (!isClient) return;
+    BranchService.getBranches()
+      .then((response) => setDataBranches(response.data))
+      .catch((error) => {
+        console.log(error);
+        setError(error);
+      });
+  }, [isClient]);
+
+  //con la sucursal del cliente se cargan los servicios que da
+  const branchId = watch('branch_id');
+  useEffect(() => {
+    if (!isClient) return;
+    setValue('service_id', '');
+    setDataServices([]);
+    if (!branchId) return;
+    ServiceService.getServicesByBranch(branchId)
+      .then((response) => setDataServices(response.data))
+      .catch((error) => console.log(error));
+  }, [isClient, branchId, setValue]);
 
   //estado inicial con su color
   const [status, setStatus] = useState(null);
@@ -120,6 +163,7 @@ export function CreateAppointment() {
   const [dataClients, setDataClients] = useState([]);
   const [loadedClients, setLoadedClients] = useState(false);
   useEffect(() => {
+    if (isClient) return;
     UserService.getCustomers()
       .then((response) => {
         setDataClients(response.data);
@@ -129,7 +173,7 @@ export function CreateAppointment() {
         console.log(error);
         setError(error);
       });
-  }, []);
+  }, [isClient]);
 
   //preguntas de la reserva
   const [questions, setQuestions] = useState([]);
@@ -158,7 +202,7 @@ export function CreateAppointment() {
   const date = watch('date');
   const serviceId = watch('service_id');
   //solo se consulta si ya hay servicio y una fecha válida
-  const readyHours = Boolean(serviceId) && Boolean(date) && date >= today;
+  const readyHours = Boolean(serviceId) && Boolean(date) && date >= today && (!isClient || Boolean(branchId));
   const [hours, setHours] = useState([]);
   const [hoursMessage, setHoursMessage] = useState('');
   //sirve para recargar las horas
@@ -169,7 +213,7 @@ export function CreateAppointment() {
     if (!readyHours) return;
     //para que una respuesta vieja no pise la nueva
     let active = true;
-    AppointmentService.getAvailableHours(date, serviceId)
+    AppointmentService.getAvailableHours(date, serviceId, isClient ? branchId : null)
       .then((response) => {
         if (active) {
           setHours(response.data);
@@ -188,14 +232,16 @@ export function CreateAppointment() {
     return () => {
       active = false;
     };
-  }, [date, serviceId, readyHours, reloadHours, setValue]);
+  }, [date, serviceId, branchId, isClient, readyHours, reloadHours, setValue]);
 
   const onSubmit = (DataForm) => {
     console.log('Formulario:');
     console.log(DataForm);
     //solo se manda question_id y answer_text
     const appointment = {
-      client_id: DataForm.client_id,
+      //el API usa el cliente del token si es cliente
+      client_id: isClient ? userData.id : DataForm.client_id,
+      branch_id: isClient ? DataForm.branch_id : null,
       service_id: DataForm.service_id,
       date: DataForm.date,
       start_time: DataForm.start_time,
@@ -203,6 +249,7 @@ export function CreateAppointment() {
         question_id: answer.question_id,
         answer_text: answer.answer_text.trim(),
       })),
+      notes: DataForm.notes.trim(),
     };
     try {
       AppointmentService.createAppointment(appointment)
@@ -292,23 +339,36 @@ export function CreateAppointment() {
               />
             )}
           </Grid>
-          {/* esto no se puede editar */}
+          {/* el cliente escoge la sucursal y al encargado le sale la suya */}
           <Grid size={{ xs: 12, sm: 4 }}>
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
-              <TextField
-                id="branch"
-                label={t('fields.branch')}
-                value={manager ? manager.branch : ''}
-                slotProps={{ input: { readOnly: true } }}
-              />
+              {isClient ? (
+                <>
+                  <Controller
+                    name="branch_id"
+                    control={control}
+                    render={({ field }) => <SelectBranch field={field} data={dataBranches} />}
+                  />
+                  <FormHelperText sx={{ color: '#d32f2f' }}>
+                    {errors.branch_id ? errors.branch_id.message : ' '}
+                  </FormHelperText>
+                </>
+              ) : (
+                <TextField
+                  id="branch"
+                  label={t('fields.branch')}
+                  value={manager ? manager.branch : ''}
+                  slotProps={{ input: { readOnly: true } }}
+                />
+              )}
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="manager"
-                label={t('fields.manager')}
-                value={manager ? manager.name : ''}
+                label={isClient ? t('fields.client') : t('fields.manager')}
+                value={isClient ? userData.name : manager ? manager.name : ''}
                 slotProps={{ input: { readOnly: true } }}
               />
             </FormControl>
@@ -323,21 +383,23 @@ export function CreateAppointment() {
               />
             </FormControl>
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
-              {loadedClients && (
-                <Controller
-                  name="client_id"
-                  control={control}
-                  render={({ field }) => <SelectClient field={field} data={dataClients} />}
-                />
-              )}
-              <FormHelperText sx={{ color: '#d32f2f' }}>
-                {errors.client_id ? errors.client_id.message : ' '}
-              </FormHelperText>
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
+          {!isClient && (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+                {loadedClients && (
+                  <Controller
+                    name="client_id"
+                    control={control}
+                    render={({ field }) => <SelectClient field={field} data={dataClients} />}
+                  />
+                )}
+                <FormHelperText sx={{ color: '#d32f2f' }}>
+                  {errors.client_id ? errors.client_id.message : ' '}
+                </FormHelperText>
+              </FormControl>
+            </Grid>
+          )}
+          <Grid size={{ xs: 12, sm: isClient ? 12 : 6 }}>
             <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="service_id"
@@ -408,6 +470,36 @@ export function CreateAppointment() {
               </FormControl>
             </Grid>
           ))}
+          {/* observaciones del cliente o del encargado */}
+          <Grid size={12}>
+            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+              <Controller
+                name="notes"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    id="notes"
+                    label={t('fields.notes')}
+                    multiline
+                    minRows={2}
+                    slotProps={{ htmlInput: { maxLength: 500 } }}
+                    error={Boolean(errors.notes)}
+                    helperText={errors.notes ? errors.notes.message : t('form.notesHelp')}
+                  />
+                )}
+              />
+            </FormControl>
+          </Grid>
+          {/* resumen del costo antes de confirmar */}
+          <Grid size={12}>
+            <AppointmentSummary
+              service={dataServices.find((item) => item.id === serviceId)}
+              taxRate={status?.tax_rate}
+              date={date}
+              time={watch('start_time')}
+            />
+          </Grid>
           <Grid size={12}>
             <Button type="submit" variant="contained" color="secondary" sx={{ m: 1 }}>
               {t('common:actions.save')}

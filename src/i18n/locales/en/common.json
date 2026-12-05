@@ -9,7 +9,9 @@
     "maintenance": "Maintenance",
     "branches": "Branches",
     "schedules": "Schedules",
-    "blocks": "Blocks"
+    "blocks": "Blocks",
+    "agenda": "Calendar",
+    "users": "Users"
   },
   "language": {
     "label": "Language"
@@ -95,7 +97,8 @@
     "3": "Rescheduled",
     "4": "Completed",
     "5": "Cancelled",
-    "6": "No-show"
+    "6": "No-show",
+    "7": "In progress"
   },
   "invoiceStatus": {
     "1": "Proforma",
