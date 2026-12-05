@@ -1,0 +1,83 @@
+{
+  "roles": {
+    "1": "Cliente",
+    "2": "Encargado",
+    "3": "Administrador"
+  },
+  "menu": {
+    "login": "Iniciar sesión",
+    "signup": "Registrarse",
+    "logout": "Cerrar sesión"
+  },
+  "fields": {
+    "name": "Nombre",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "idNumber": "Identificación",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "password": "Contraseña",
+    "confirm": "Confirmar contraseña",
+    "role": "Rol",
+    "branch": "Sucursal",
+    "address": "Dirección exacta",
+    "birthDate": "Fecha de nacimiento"
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "submit": "Ingresar",
+    "noAccount": "¿No tiene cuenta?",
+    "signupLink": "Regístrese aquí"
+  },
+  "signup": {
+    "title": "Crear cuenta",
+    "subtitle": "Su cuenta se crea como cliente para reservar citas",
+    "submit": "Crear cuenta",
+    "hasAccount": "¿Ya tiene cuenta?",
+    "loginLink": "Inicie sesión"
+  },
+  "unauthorized": {
+    "title": "Acceso no autorizado",
+    "text": "Su rol no tiene permiso para ver esta página"
+  },
+  "admin": {
+    "title": "Usuarios",
+    "edit": "Editar usuario",
+    "noBranch": "Sin sucursal",
+    "relogin": "El usuario debe cerrar sesión y volver a ingresar para ver su nuevo rol",
+    "saved": "Se guardaron los datos de {{name}} ({{role}})",
+    "error": "No se pudo cambiar el rol",
+    "editTitle": "Editar a {{name}}",
+    "newManager": "Nuevo encargado",
+    "search": "Buscar por nombre, correo o identificación",
+    "empty": "No hay usuarios con esa búsqueda",
+    "created": "{{name}} se creó como {{role}}"
+  },
+  "validation": {
+    "emailRequired": "El correo es requerido",
+    "emailFormat": "El correo no tiene un formato válido",
+    "passwordRequired": "La contraseña es requerida",
+    "passwordMin": "Mínimo 8 caracteres",
+    "passwordLetters": "Debe tener letras y números",
+    "confirmRequired": "Confirme la contraseña",
+    "confirmMatch": "Las contraseñas no coinciden",
+    "firstNameRequired": "El nombre es requerido",
+    "lastNameRequired": "Los apellidos son requeridos",
+    "idNumberRequired": "La identificación es requerida",
+    "idNumberFormat": "Entre 9 y 20 letras, números o guiones",
+    "phoneFormat": "Entre 8 y 20 dígitos",
+    "max": "Máximo {{max}} caracteres",
+    "addressRequired": "La dirección exacta es requerida",
+    "addressMin": "Mínimo 5 caracteres",
+    "birthDateRequired": "La fecha de nacimiento es requerida",
+    "underage": "Debe ser mayor de edad"
+  },
+  "messages": {
+    "welcome": "Bienvenido a Balance Legal CR",
+    "loginError": "No se pudo iniciar sesión",
+    "created": "Cuenta creada para {{name}}, ya puede iniciar sesión",
+    "createError": "No se pudo crear la cuenta",
+    "sessionExpired": "Su sesión venció, inicie sesión de nuevo",
+    "forbidden": "Su rol no tiene permiso para esta acción"
+  }
+}

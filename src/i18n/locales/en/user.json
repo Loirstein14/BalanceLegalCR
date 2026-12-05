@@ -1,0 +1,83 @@
+{
+  "roles": {
+    "1": "Client",
+    "2": "Manager",
+    "3": "Administrator"
+  },
+  "menu": {
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out"
+  },
+  "fields": {
+    "name": "Name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "idNumber": "ID number",
+    "email": "Email",
+    "phone": "Phone",
+    "password": "Password",
+    "confirm": "Confirm password",
+    "role": "Role",
+    "branch": "Branch",
+    "address": "Address",
+    "birthDate": "Birth date"
+  },
+  "login": {
+    "title": "Log in",
+    "submit": "Log in",
+    "noAccount": "Don't have an account?",
+    "signupLink": "Sign up here"
+  },
+  "signup": {
+    "title": "Create account",
+    "subtitle": "Your account is created as a client so you can book appointments",
+    "submit": "Create account",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Log in"
+  },
+  "unauthorized": {
+    "title": "Unauthorized",
+    "text": "Your role is not allowed to see this page"
+  },
+  "admin": {
+    "title": "Users",
+    "edit": "Edit user",
+    "noBranch": "No branch",
+    "relogin": "The user must log out and log in again to get the new role",
+    "saved": "{{name}} was saved ({{role}})",
+    "error": "The role could not be changed",
+    "editTitle": "Edit {{name}}",
+    "newManager": "New manager",
+    "search": "Search by name, email or ID number",
+    "empty": "No users match that search",
+    "created": "{{name}} was created as {{role}}"
+  },
+  "validation": {
+    "emailRequired": "Email is required",
+    "emailFormat": "The email format is not valid",
+    "passwordRequired": "Password is required",
+    "passwordMin": "At least 8 characters",
+    "passwordLetters": "Must have letters and numbers",
+    "confirmRequired": "Confirm the password",
+    "confirmMatch": "Passwords do not match",
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "idNumberRequired": "ID number is required",
+    "idNumberFormat": "9 to 20 letters, digits or hyphens",
+    "phoneFormat": "8 to 20 digits",
+    "max": "Up to {{max}} characters",
+    "addressRequired": "Address is required",
+    "addressMin": "At least 5 characters",
+    "birthDateRequired": "Birth date is required",
+    "underage": "Must be at least 18 years old"
+  },
+  "messages": {
+    "welcome": "Welcome to Balance Legal CR",
+    "loginError": "Could not log in",
+    "created": "Account created for {{name}}, you can log in now",
+    "createError": "The account could not be created",
+    "sessionExpired": "Your session expired, please log in again",
+    "forbidden": "Your role is not allowed to do this"
+  }
+}
