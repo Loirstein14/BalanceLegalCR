@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import SearchIcon from '@mui/icons-material/Search';
+import MenuItem from '@mui/material/MenuItem';
 import ServiceService from '../../services/ServiceService';
 import { ListCardServices } from './ListCardServices';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,8 @@ export function CatalogServices() {
   const [loaded, setLoaded] = useState(false);
   //filtro por nombre vacío al inicio
   const [name, setName] = useState('');
+  //las modalidades son las categorías de los servicios
+  const [modality, setModality] = useState('');
 
   useEffect(() => {
     ServiceService.getServices()
@@ -40,14 +43,16 @@ export function CatalogServices() {
   const filtered = data
     ? data.filter(
         (item) =>
-          Number(item.is_active) === 1 && item.name.toLowerCase().includes(name.trim().toLowerCase()),
+          Number(item.is_active) === 1 &&
+          item.name.toLowerCase().includes(name.trim().toLowerCase()) &&
+          (modality === '' || item.modality === modality),
       )
     : [];
 
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-        <Typography variant="h4" component="h1">
+        <Typography variant="h4" component="h1" sx={{ flexGrow: 1 }}>
           {t('catalog.title')}
         </Typography>
         <TextField
@@ -66,6 +71,14 @@ export function CatalogServices() {
             },
           }}
         />
+        <TextField select size="small" label={t('catalog.modality')} value={modality} onChange={(e) => setModality(e.target.value)} sx={{ minWidth: 200 }}>
+          <MenuItem value="">{t('catalog.allModalities')}</MenuItem>
+          {['in_person', 'virtual', 'home'].map((key) => (
+            <MenuItem key={key} value={key}>
+              {t(`modalities.${key}`)}
+            </MenuItem>
+          ))}
+        </TextField>
       </Box>
       {filtered.length === 0 && (
         <Typography variant="body1" color="text.secondary" sx={{ mt: 3 }}>

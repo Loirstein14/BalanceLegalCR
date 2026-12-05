@@ -2,7 +2,18 @@
   "catalog": {
     "title": "Products",
     "search": "Search product",
-    "empty": "No products match that name"
+    "empty": "No products match those filters",
+    "category": "Category",
+    "allCategories": "All categories",
+    "order": "Sort by",
+    "orders": {
+      "sold": "Best-selling",
+      "priceAsc": "Price low to high",
+      "priceDesc": "Price high to low",
+      "name": "Name"
+    },
+    "sold_one": "{{count}} sold",
+    "sold_other": "{{count}} sold"
   },
   "categories": {
     "1": "Certifications",

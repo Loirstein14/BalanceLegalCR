@@ -2,7 +2,8 @@ import React from 'react';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
 import CardMedia from '@mui/material/CardMedia';
-import logo from '../../assets/logo.png';
+import Box from '@mui/material/Box';
+import DescriptionIcon from '@mui/icons-material/Description';
 import CardContent from '@mui/material/CardContent';
 import CardActions from '@mui/material/CardActions';
 import Grid from '@mui/material/Grid';
@@ -33,6 +34,9 @@ export function ListCardProducts({ data }) {
             <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
               <CardHeader
                 sx={{
+                  //mismo alto aunque el nombre ocupe dos líneas
+                  minHeight: 96,
+                  alignItems: 'flex-start',
                   backgroundColor: (theme) => theme.palette.secondary.main,
                   color: (theme) => theme.palette.common.white,
                 }}
@@ -40,16 +44,20 @@ export function ListCardProducts({ data }) {
                 subheader={t(`categories.${item.category_id}`, { defaultValue: item.category })}
                 slotProps={{ subheader: { sx: { color: 'grey.300' } } }}
               />
-              <CardMedia
-                component="img"
-                height="200"
-                image={item.image_path ? `${BASE_URL}/${item.image_path}` : logo} //si no tiene imagen va el logo
-                alt={item.name}
-              />
-              <CardContent sx={{ flexGrow: 1 }}>
-                <Typography variant="h6" align="right">
-                  {money(item.price)}
+              {/* si no tiene imagen va un documento igual que en servicios */}
+              {item.image_path ? (
+                <CardMedia component="img" height="200" image={`${BASE_URL}/${item.image_path}`} alt={item.name} />
+              ) : (
+                <Box sx={{ height: 200, bgcolor: 'primary.main', color: 'common.white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <DescriptionIcon sx={{ fontSize: 80 }} />
+                </Box>
+              )}
+              <CardContent sx={{ flexGrow: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                {/* cantidad vendida en facturas en firme */}
+                <Typography variant="body2" color="text.secondary">
+                  {Number(item.sold) > 0 ? t('catalog.sold', { count: Number(item.sold) }) : ''}
                 </Typography>
+                <Typography variant="h6">{money(item.price)}</Typography>
               </CardContent>
               <CardActions disableSpacing>
                 <Tooltip title={t('common:actions.viewDetail')}>

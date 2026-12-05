@@ -35,6 +35,9 @@ export function ListCardServices({ data }) {
             <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
               <CardHeader
                 sx={{
+                  //mismo alto aunque el nombre ocupe dos líneas
+                  minHeight: 96,
+                  alignItems: 'flex-start',
                   backgroundColor: (theme) => theme.palette.secondary.main,
                   color: (theme) => theme.palette.common.white,
                 }}

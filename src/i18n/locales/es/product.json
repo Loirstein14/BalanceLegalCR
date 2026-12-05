@@ -2,7 +2,18 @@
   "catalog": {
     "title": "Productos",
     "search": "Buscar producto",
-    "empty": "No hay productos con ese nombre"
+    "empty": "No hay productos con esos filtros",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "order": "Ordenar por",
+    "orders": {
+      "sold": "Más vendidos",
+      "priceAsc": "Precio menor a mayor",
+      "priceDesc": "Precio mayor a menor",
+      "name": "Nombre"
+    },
+    "sold_one": "{{count}} vendido",
+    "sold_other": "{{count}} vendidos"
   },
   "categories": {
     "1": "Certificaciones",

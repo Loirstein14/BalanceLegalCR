@@ -2,7 +2,9 @@
   "catalog": {
     "title": "Services",
     "search": "Search by name",
-    "empty": "No services match that name"
+    "empty": "No services match those filters",
+    "modality": "Modality",
+    "allModalities": "All modalities"
   },
   "modalities": {
     "in_person": "In person",

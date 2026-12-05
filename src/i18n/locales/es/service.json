@@ -2,7 +2,9 @@
   "catalog": {
     "title": "Servicios",
     "search": "Buscar por nombre",
-    "empty": "No hay servicios con ese nombre"
+    "empty": "No hay servicios con esos filtros",
+    "modality": "Modalidad",
+    "allModalities": "Todas las modalidades"
   },
   "modalities": {
     "in_person": "Presencial",
