@@ -41,7 +41,7 @@ export function DetailBlock() {
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
-    <Container component="main" maxWidth="sm" sx={{ mt: 4, mb: 2 }}>
+    <Container maxWidth="sm" sx={{ mt: 4, mb: 2 }}>
       {data && (
         <Paper variant="outlined" sx={{ p: 3 }}>
           <Typography variant="h5" component="h1" gutterBottom>

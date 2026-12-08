@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Paper from '@mui/material/Paper';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
@@ -152,7 +153,8 @@ export function UpdateService() {
 
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
-    <>
+    //el formulario va en una tarjeta blanca centrada
+    <Paper sx={{ p: { xs: 2, md: 4 }, maxWidth: 1100, mx: 'auto' }}>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
@@ -161,7 +163,7 @@ export function UpdateService() {
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 8 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="name"
                 control={control}
@@ -178,7 +180,7 @@ export function UpdateService() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="price"
                 control={control}
@@ -195,7 +197,7 @@ export function UpdateService() {
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="description"
                 control={control}
@@ -214,31 +216,31 @@ export function UpdateService() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="duration_minutes"
                 control={control}
                 render={({ field }) => <SelectDuration field={field} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.duration_minutes ? errors.duration_minutes.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="modality"
                 control={control}
                 render={({ field }) => <SelectModality field={field} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.modality ? errors.modality.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="requirements"
                 control={control}
@@ -258,7 +260,7 @@ export function UpdateService() {
           </Grid>
           <Grid size={12}>
             {/* imagen opcional */}
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Typography variant="subtitle1">{t('product:fields.image')}</Typography>
               <input type="file" accept="image/*" onChange={handleChange} />
             </FormControl>
@@ -274,6 +276,6 @@ export function UpdateService() {
           </Grid>
         </Grid>
       </form>
-    </>
+    </Paper>
   );
 }

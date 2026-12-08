@@ -42,7 +42,8 @@ import { sendInvoicePdf } from './Pdf/invoicePdfFile';
 //celdas igual que el Cart del profe
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: theme.palette.primary.main,
+    //azul oscuro en los dos temas
+    backgroundColor: theme.vars.palette.primary.dark,
     color: theme.palette.common.white,
     fontWeight: 'bold',
   },
@@ -51,7 +52,7 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
   },
   [`&.${tableCellClasses.footer}`]: {
     fontSize: 15,
-    color: theme.palette.text.primary,
+    color: theme.vars.palette.text.primary,
   },
 }));
 
@@ -311,7 +312,8 @@ export function CreateInvoice() {
 
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
-    <>
+    //el formulario va en una tarjeta blanca centrada
+    <Paper sx={{ p: { xs: 2, md: 4 }, maxWidth: 1100, mx: 'auto' }}>
       {/* con enter se guarda como proforma para no facturar por error */}
       <form onSubmit={handleSubmit((data) => onSubmit(data, true), onError)} noValidate>
         <Grid container spacing={1}>
@@ -332,12 +334,12 @@ export function CreateInvoice() {
           </Grid>
           {/* encabezado de la factura */}
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <TextField id="date" label={t('fields.date')} value={todayText} slotProps={{ input: { readOnly: true } }} />
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               {isAdmin && !isProforma ? (
                 <SelectBranch field={{ value: adminBranch, onChange: (e) => setAdminBranch(e.target.value) }} data={dataBranches} />
               ) : (
@@ -351,7 +353,7 @@ export function CreateInvoice() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="manager"
                 label={isAdmin ? t('fields.issuer') : t('fields.manager')}
@@ -361,7 +363,7 @@ export function CreateInvoice() {
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               {/* en la proforma el cliente no se cambia */}
               {isProforma && (
                 <TextField
@@ -378,7 +380,7 @@ export function CreateInvoice() {
                   render={({ field }) => <SelectClient field={field} data={dataClients} />}
                 />
               )}
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.client_id ? errors.client_id.message : ' '}
               </FormHelperText>
             </FormControl>
@@ -414,7 +416,7 @@ export function CreateInvoice() {
                               <SelectItem field={field} data={catalog} used={used} error={Boolean(lineErrors?.item)} />
                             )}
                           />
-                          <FormHelperText sx={{ color: '#d32f2f' }}>
+                          <FormHelperText sx={{ color: 'error.main' }}>
                             {lineErrors?.item ? lineErrors.item.message : ''}
                           </FormHelperText>
                         </StyledTableCell>
@@ -494,7 +496,7 @@ export function CreateInvoice() {
               </Table>
             </TableContainer>
             {/* errores de toda la lista */}
-            <FormHelperText sx={{ color: '#d32f2f', ml: 1 }}>
+            <FormHelperText sx={{ color: 'error.main', ml: 1 }}>
               {errors.items?.message || errors.items?.root?.message || ' '}
             </FormHelperText>
             {/* total en dólares en tiempo real */}
@@ -503,7 +505,7 @@ export function CreateInvoice() {
             </Box>
           </Grid>
           <Grid size={12}>
-            <Button type="submit" variant="outlined" color="secondary" sx={{ m: 1 }}>
+            <Button type="submit" variant="outlined" color="primary" sx={{ m: 1 }}>
               {t('form.saveProforma')}
             </Button>
             <Button
@@ -520,6 +522,6 @@ export function CreateInvoice() {
           </Grid>
         </Grid>
       </form>
-    </>
+    </Paper>
   );
 }

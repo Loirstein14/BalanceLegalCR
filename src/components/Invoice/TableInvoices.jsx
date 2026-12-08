@@ -16,7 +16,6 @@ import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import Chip from '@mui/material/Chip';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import Select from '@mui/material/Select';
@@ -31,6 +30,7 @@ import { visuallyHidden } from '@mui/utils';
 import { Link } from 'react-router-dom';
 import InvoiceService from '../../services/InvoiceService';
 import { useTranslation } from 'react-i18next';
+import { StatusChip, INVOICE_STATUS_COLORS } from '../Common/StatusChip';
 import { money } from '../../i18n/format';
 
 //el total se compara como número
@@ -63,14 +63,6 @@ function stableSort(array, comparator) {
   });
   return stabilizedThis.map((el) => el[0]);
 }
-
-//color según el estado de la factura
-const statusColor = (statusId) => {
-  if (statusId === 1) return 'warning';
-  if (statusId === 2) return 'success';
-  if (statusId === 3) return 'error';
-  return 'default';
-};
 
 //máximo 4 columnas
 const headCells = [
@@ -246,7 +238,7 @@ export default function TableInvoices() {
         <Box sx={{ width: '100%' }}>
           <Paper sx={{ width: '100%', mb: 2 }}>
             <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, py: 1, flexWrap: 'wrap' }}>
-              <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
+              <Typography sx={{ flex: '1 1 100%' }} variant="h6" component="div">
                 {isManager ? t('list.title', { branch: userData.branch }) : isClient ? t('list.titleMine') : t('list.titleAll')}
               </Typography>
               {!isClient && (
@@ -349,12 +341,12 @@ export default function TableInvoices() {
                         <TableCell>
                           {row.number}
                           <br />
-                          <Chip
-                            label={t(`common:invoiceStatus.${row.status_id}`, { defaultValue: row.status })}
-                            size="small"
-                            color={statusColor(row.status_id)}
-                            sx={{ mt: 0.5, fontWeight: 'bold' }}
-                          />
+                          <Box sx={{ mt: 0.5 }}>
+                            <StatusChip
+                              label={t(`common:invoiceStatus.${row.status_id}`, { defaultValue: row.status })}
+                              color={INVOICE_STATUS_COLORS[row.status_id]}
+                            />
+                          </Box>
                         </TableCell>
                         <TableCell>
                           {row.invoice_date}

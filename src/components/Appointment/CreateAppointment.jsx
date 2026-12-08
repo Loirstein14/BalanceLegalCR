@@ -1,9 +1,9 @@
 import { useEffect, useState, useContext } from 'react';
+import Paper from '@mui/material/Paper';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
-import Chip from '@mui/material/Chip';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -19,6 +19,7 @@ import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import AppointmentService from '../../services/AppointmentService';
 import { useTranslation } from 'react-i18next';
+import { StatusChip } from '../Common/StatusChip';
 import UserService from '../../services/UserService';
 import ServiceService from '../../services/ServiceService';
 import QuestionService from '../../services/QuestionService';
@@ -303,7 +304,7 @@ export function CreateAppointment() {
             <FormControlLabel value="Sí" control={<Radio />} label={t('common:actions.yes')} />
             <FormControlLabel value="No" control={<Radio />} label={t('common:actions.no')} />
           </RadioGroup>
-          <FormHelperText sx={{ color: '#d32f2f' }}>{answerError ? answerError.message : ' '}</FormHelperText>
+          <FormHelperText sx={{ color: 'error.main' }}>{answerError ? answerError.message : ' '}</FormHelperText>
         </>
       );
     }
@@ -324,7 +325,8 @@ export function CreateAppointment() {
 
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
-    <>
+    //el formulario va en una tarjeta blanca centrada
+    <Paper sx={{ p: { xs: 2, md: 4 }, maxWidth: 1100, mx: 'auto' }}>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -333,15 +335,16 @@ export function CreateAppointment() {
             </Typography>
             {/* estado inicial con su color */}
             {status && (
-              <Chip
+              <StatusChip
+                size="medium"
                 label={t('form.status', { status: t(`common:appointmentStatus.${status.id}`, { defaultValue: status.name }) })}
-                sx={{ backgroundColor: status.color_hex, color: 'common.white', fontWeight: 'bold' }}
+                color={status.color_hex}
               />
             )}
           </Grid>
           {/* el cliente escoge la sucursal y al encargado le sale la suya */}
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               {isClient ? (
                 <>
                   <Controller
@@ -349,7 +352,7 @@ export function CreateAppointment() {
                     control={control}
                     render={({ field }) => <SelectBranch field={field} data={dataBranches} />}
                   />
-                  <FormHelperText sx={{ color: '#d32f2f' }}>
+                  <FormHelperText sx={{ color: 'error.main' }}>
                     {errors.branch_id ? errors.branch_id.message : ' '}
                   </FormHelperText>
                 </>
@@ -364,7 +367,7 @@ export function CreateAppointment() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="manager"
                 label={isClient ? t('fields.client') : t('fields.manager')}
@@ -374,7 +377,7 @@ export function CreateAppointment() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <TextField
                 id="created"
                 label={t('fields.createdDate')}
@@ -385,7 +388,7 @@ export function CreateAppointment() {
           </Grid>
           {!isClient && (
             <Grid size={{ xs: 12, sm: 6 }}>
-              <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+              <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
                 {loadedClients && (
                   <Controller
                     name="client_id"
@@ -393,26 +396,26 @@ export function CreateAppointment() {
                     render={({ field }) => <SelectClient field={field} data={dataClients} />}
                   />
                 )}
-                <FormHelperText sx={{ color: '#d32f2f' }}>
+                <FormHelperText sx={{ color: 'error.main' }}>
                   {errors.client_id ? errors.client_id.message : ' '}
                 </FormHelperText>
               </FormControl>
             </Grid>
           )}
           <Grid size={{ xs: 12, sm: isClient ? 12 : 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="service_id"
                 control={control}
                 render={({ field }) => <SelectBranchService field={field} data={dataServices} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.service_id ? errors.service_id.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="date"
                 control={control}
@@ -432,7 +435,7 @@ export function CreateAppointment() {
           </Grid>
           {/* solo las horas libres para ese servicio y esa fecha */}
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="start_time"
                 control={control}
@@ -444,7 +447,7 @@ export function CreateAppointment() {
                   />
                 )}
               />
-              <FormHelperText sx={{ color: errors.start_time ? '#d32f2f' : 'text.secondary' }}>
+              <FormHelperText sx={{ color: errors.start_time ? 'error.main' : 'text.secondary' }}>
                 {errors.start_time
                   ? errors.start_time.message
                   : !readyHours
@@ -461,7 +464,7 @@ export function CreateAppointment() {
           </Grid>
           {questions.map((question, index) => (
             <Grid size={{ xs: 12, sm: question.answer_type === 'text' ? 12 : 6 }} key={question.id}>
-              <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+              <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
                 <Controller
                   name={`answers.${index}.answer_text`}
                   control={control}
@@ -472,7 +475,7 @@ export function CreateAppointment() {
           ))}
           {/* observaciones del cliente o del encargado */}
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="notes"
                 control={control}
@@ -510,6 +513,6 @@ export function CreateAppointment() {
           </Grid>
         </Grid>
       </form>
-    </>
+    </Paper>
   );
 }

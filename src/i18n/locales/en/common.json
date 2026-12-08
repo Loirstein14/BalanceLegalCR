@@ -19,7 +19,9 @@
     "label": "Language"
   },
   "footer": {
-    "university": "National Technical University"
+    "university": "National Technical University",
+    "course": "ISW-613 Web Programming I",
+    "role": "Developer"
   },
   "notFound": {
     "alt": "Error 404",
@@ -106,5 +108,9 @@
     "1": "Proforma",
     "2": "Invoiced",
     "3": "Voided"
+  },
+  "theme": {
+    "dark": "Dark theme",
+    "light": "Light theme"
   }
 }

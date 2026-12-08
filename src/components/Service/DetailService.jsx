@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
+import Paper from '@mui/material/Paper';
+import { UserContext } from '../../context/UserContext';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { money } from '../../i18n/format';
@@ -35,6 +37,7 @@ InfoRow.propTypes = {
 //detalle de un servicio
 export function DetailService() {
   const { t } = useTranslation('service');
+  const { user, autorize } = useContext(UserContext);
   const routeParams = useParams();
   const navigate = useNavigate();
   const IMG_URL = import.meta.env.VITE_BASE_URL + 'uploads';
@@ -59,14 +62,15 @@ export function DetailService() {
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
-    <Container component="main" sx={{ mt: 4, mb: 2 }}>
+    <Container sx={{ mt: 4, mb: 2 }}>
+      <Paper sx={{ p: { xs: 2, md: 4 } }}>
       {data && (
         <Grid container spacing={4}>
           <Grid size={{ xs: 12, md: 5 }}>
             {data.image_path ? (
               <Box component="img" sx={{ borderRadius: '4%', maxWidth: '100%', height: 'auto' }} alt={data.name} src={`${IMG_URL}/${data.image_path}`} />
             ) : (
-              <Box sx={{ borderRadius: '4%', bgcolor: 'primary.main', color: 'white', height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ borderRadius: '4%', background: 'linear-gradient(135deg, #1A3D6E 0%, #0F2A50 100%)', color: 'secondary.main', height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <GavelIcon sx={{ fontSize: 96 }} />
               </Box>
             )}
@@ -78,7 +82,7 @@ export function DetailService() {
               </Typography>
               {!data.is_active && <Chip label={t('inactive')} size="small" />}
             </Box>
-            <Typography variant="h5" color="secondary" gutterBottom>
+            <Typography variant="h5" color="primary" gutterBottom>
               {money(data.price)}
             </Typography>
             <Divider sx={{ my: 2 }} />
@@ -96,10 +100,14 @@ export function DetailService() {
         <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={() => navigate('/service-table')}>
           {t('common:actions.back')}
         </Button>
-        <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/service/update/${routeParams.id}`}>
-          {t('common:actions.edit')}
-        </Button>
+        {/* solo el administrador modifica */}
+        {user && autorize({ requiredRoles: ['Administrador'] }) && (
+          <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/service/update/${routeParams.id}`}>
+            {t('common:actions.edit')}
+          </Button>
+        )}
       </Box>
+      </Paper>
     </Container>
   );
 }

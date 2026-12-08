@@ -12,11 +12,13 @@ import MenuIcon from '@mui/icons-material/Menu';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ListSubheader from '@mui/material/ListSubheader';
 import Divider from '@mui/material/Divider';
-import AccountCircle from '@mui/icons-material/AccountCircle';
-import { Link } from 'react-router-dom';
+import Avatar from '@mui/material/Avatar';
+import { alpha } from '@mui/material/styles';
+import { Link, useLocation } from 'react-router-dom';
 import logoBlanco from '../../assets/logo-balance-legal-blanco.png';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from './LanguageSelector';
+import { ThemeToggle } from './ThemeToggle';
 import { UserContext } from '../../context/UserContext';
 
 //nombres de los roles iguales a la tabla roles
@@ -76,10 +78,43 @@ export default function Header() {
     setAnchorElMaintenance(null);
   };
 
+  //enlace activo según la ruta para marcarlo en el menú
+  const { pathname } = useLocation();
+  const isActive = (link) => pathname === link || pathname.startsWith(link + '/');
+  const maintenanceActive = maintenanceVisible.some((item) => isActive(item.link));
+  //estilo de cada enlace del menú con la lavanda cuando está activo
+  const navSx = (active) => ({
+    color: active ? 'secondary.main' : alpha('#FFFFFF', 0.85),
+    fontWeight: active ? 700 : 500,
+    px: 1.5,
+    position: 'relative',
+    '&:hover': { color: 'common.white', backgroundColor: alpha('#FFFFFF', 0.08) },
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      left: 12,
+      right: 12,
+      bottom: 2,
+      height: 3,
+      borderRadius: 3,
+      backgroundColor: active ? 'secondary.main' : 'transparent',
+    },
+  });
+  //iniciales del usuario para el avatar
+  const initials = userData.name
+    ? userData.name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0])
+        .join('')
+        .toUpperCase()
+    : '';
+
   return (
     <Box className="no-print" sx={{ flexGrow: 1 }}>
-      <AppBar position="static" color="primary">
-        <Toolbar>
+      <AppBar position="sticky" sx={{ borderBottom: '1px solid', borderColor: alpha('#ABB0F4', 0.25) }}>
+        <Toolbar sx={{ minHeight: { xs: 60, md: 68 } }}>
           {/* menú para pantallas pequeñas */}
           <IconButton
             size="large"
@@ -102,14 +137,14 @@ export default function Header() {
             sx={{ display: { xs: 'block', md: 'none' } }}
           >
             {navVisible.map((item, index) => (
-              <MenuItem key={index} component={Link} to={item.link} onClick={handleClosePrincipalMenu}>
-                <Typography sx={{ textAlign: 'center' }}>{t(item.name)}</Typography>
+              <MenuItem key={index} component={Link} to={item.link} onClick={handleClosePrincipalMenu} selected={isActive(item.link)}>
+                {t(item.name)}
               </MenuItem>
             ))}
             {maintenanceVisible.length > 0 && <ListSubheader>{t('nav.maintenance')}</ListSubheader>}
             {maintenanceVisible.map((item) => (
-              <MenuItem key={item.link} component={Link} to={item.link} onClick={handleClosePrincipalMenu}>
-                <Typography sx={{ textAlign: 'center' }}>{t(item.name)}</Typography>
+              <MenuItem key={item.link} component={Link} to={item.link} onClick={handleClosePrincipalMenu} selected={isActive(item.link)}>
+                {t(item.name)}
               </MenuItem>
             ))}
           </Menu>
@@ -119,29 +154,34 @@ export default function Header() {
               component={Link}
               to="/"
               color="inherit"
-              startIcon={<Box component="img" src={logoBlanco} alt={t('logoAlt')} sx={{ width: 36, height: 36 }} />}
-              sx={{ textTransform: 'none', mr: 2 }}
+              startIcon={<Box component="img" src={logoBlanco} alt={t('logoAlt')} sx={{ width: 34, height: 34 }} />}
+              sx={{ mr: 3, px: 1 }}
             >
-              <Typography variant="h6" component="span" sx={{ fontWeight: 'bold' }}>
-                Balance Legal CR
-              </Typography>
+              <Box sx={{ textAlign: 'left', lineHeight: 1.1 }}>
+                <Typography component="span" sx={{ fontWeight: 700, fontSize: '1.1rem', display: 'block', lineHeight: 1.2 }}>
+                  Balance Legal
+                </Typography>
+                <Typography component="span" sx={{ fontSize: '0.7rem', letterSpacing: '0.18em', color: 'secondary.main', fontWeight: 600 }}>
+                  COSTA RICA
+                </Typography>
+              </Box>
             </Button>
           </Tooltip>
 
           {/* menú para pantallas grandes */}
-          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
+          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, gap: 0.5 }}>
             {navVisible.map((item, index) => (
-              <Button key={index} component={Link} to={item.link} color="inherit">
+              <Button key={index} component={Link} to={item.link} sx={navSx(isActive(item.link))}>
                 {t(item.name)}
               </Button>
             ))}
             {maintenanceVisible.length > 0 && (
               <Button
-                color="inherit"
                 endIcon={<ArrowDropDownIcon />}
                 aria-controls="menu-maintenance"
                 aria-haspopup="true"
                 onClick={(event) => setAnchorElMaintenance(event.currentTarget)}
+                sx={navSx(maintenanceActive)}
               >
                 {t('nav.maintenance')}
               </Button>
@@ -155,18 +195,31 @@ export default function Header() {
               transformOrigin={{ vertical: 'top', horizontal: 'left' }}
             >
               {maintenanceVisible.map((item) => (
-                <MenuItem key={item.link} component={Link} to={item.link} onClick={handleCloseMaintenanceMenu}>
+                <MenuItem key={item.link} component={Link} to={item.link} onClick={handleCloseMaintenanceMenu} selected={isActive(item.link)}>
                   {t(item.name)}
                 </MenuItem>
               ))}
             </Menu>
           </Box>
           {/* selector de idioma y usuario a la derecha */}
-          <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
+          <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
+            <ThemeToggle />
             <LanguageSelector />
             <Tooltip title={userData.rol ? userData.email : t('user:login.title')}>
-              <IconButton color="inherit" aria-controls="menu-user" aria-haspopup="true" onClick={(event) => setAnchorElUser(event.currentTarget)}>
-                <AccountCircle />
+              <IconButton aria-controls="menu-user" aria-haspopup="true" onClick={(event) => setAnchorElUser(event.currentTarget)} sx={{ p: 0.5 }}>
+                {/* con sesión salen las iniciales en lavanda */}
+                <Avatar
+                  sx={{
+                    width: 36,
+                    height: 36,
+                    fontSize: '0.9rem',
+                    fontWeight: 700,
+                    bgcolor: userData.rol ? 'secondary.main' : alpha('#FFFFFF', 0.15),
+                    color: userData.rol ? 'primary.dark' : 'common.white',
+                  }}
+                >
+                  {initials || null}
+                </Avatar>
               </IconButton>
             </Tooltip>
             <Menu

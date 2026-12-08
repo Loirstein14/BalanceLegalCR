@@ -5,7 +5,8 @@ import { Outlet } from 'react-router-dom'
 
 export default function App() { 
   return ( 
-     <ThemeProvider theme={appTheme}> 
+     //abre en claro y recuerda en el navegador el tema que escoja el usuario
+     <ThemeProvider theme={appTheme} defaultMode="light"> 
         <CssBaseline enableColorScheme /> 
         <Layout> 
           <Outlet /> 

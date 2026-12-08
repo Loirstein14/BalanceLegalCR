@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Paper from '@mui/material/Paper';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
@@ -174,7 +175,8 @@ export function UpdateProduct() {
 
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
-    <>
+    //el formulario va en una tarjeta blanca centrada
+    <Paper sx={{ p: { xs: 2, md: 4 }, maxWidth: 1100, mx: 'auto' }}>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
@@ -183,7 +185,7 @@ export function UpdateProduct() {
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 8 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="name"
                 control={control}
@@ -200,7 +202,7 @@ export function UpdateProduct() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="price"
                 control={control}
@@ -217,7 +219,7 @@ export function UpdateProduct() {
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="description"
                 control={control}
@@ -236,7 +238,7 @@ export function UpdateProduct() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               {loadedCategory && (
                 <Controller
                   name="category_id"
@@ -244,25 +246,25 @@ export function UpdateProduct() {
                   render={({ field }) => <SelectCategory field={field} data={dataCategory} />}
                 />
               )}
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.category_id ? errors.category_id.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="delivery_format"
                 control={control}
                 render={({ field }) => <SelectDeliveryFormat field={field} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.delivery_format ? errors.delivery_format.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="delivery_days"
                 control={control}
@@ -280,7 +282,7 @@ export function UpdateProduct() {
           </Grid>
           <Grid size={12}>
             {/* imagen opcional */}
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Typography variant="subtitle1">{t('fields.image')}</Typography>
               <input type="file" accept="image/*" onChange={handleChange} />
             </FormControl>
@@ -296,6 +298,6 @@ export function UpdateProduct() {
           </Grid>
         </Grid>
       </form>
-    </>
+    </Paper>
   );
 }

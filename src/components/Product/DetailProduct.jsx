@@ -1,5 +1,7 @@
 import React from 'react';
-import { useState, useEffect } from 'react';
+import Paper from '@mui/material/Paper';
+import { useState, useEffect, useContext } from 'react';
+import { UserContext } from '../../context/UserContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
@@ -17,6 +19,7 @@ import { money } from '../../i18n/format';
 //detalle de un producto
 export function DetailProduct() {
   const { t } = useTranslation('product');
+  const { user, autorize } = useContext(UserContext);
   const routeParams = useParams();
   const navigate = useNavigate();
   //url de las imágenes que están en el API
@@ -44,7 +47,8 @@ export function DetailProduct() {
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
-    <Container component="main" sx={{ mt: 4, mb: 2 }}>
+    <Container sx={{ mt: 4, mb: 2 }}>
+      <Paper sx={{ p: { xs: 2, md: 4 } }}>
       {data && (
         <Grid container spacing={4}>
           <Grid size={{ xs: 12, md: 5 }}>
@@ -57,7 +61,7 @@ export function DetailProduct() {
               />
             ) : (
               //si todavía no tiene imagen se pone un ícono
-              <Box sx={{ borderRadius: '4%', bgcolor: 'primary.main', color: 'white', height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Box sx={{ borderRadius: '4%', background: 'linear-gradient(135deg, #1A3D6E 0%, #0F2A50 100%)', color: 'secondary.main', height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <DescriptionIcon sx={{ fontSize: 96 }} />
               </Box>
             )}
@@ -69,7 +73,7 @@ export function DetailProduct() {
             <Typography variant="subtitle1" color="text.secondary" gutterBottom>
               {t(`categories.${data.category_id}`, { defaultValue: data.category })}
             </Typography>
-            <Typography variant="h5" color="secondary" gutterBottom>
+            <Typography variant="h5" color="primary" gutterBottom>
               {money(data.price)}
             </Typography>
             <Divider sx={{ my: 2 }} />
@@ -100,11 +104,14 @@ export function DetailProduct() {
         >
           {t('common:actions.back')}
         </Button>
-        {/* con el login este botón solo le sale al encargado y al admin */}
-        <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/product/update/${routeParams.id}`}>
-          {t('common:actions.edit')}
-        </Button>
+        {/* solo el administrador modifica */}
+        {user && autorize({ requiredRoles: ['Administrador'] }) && (
+          <Button variant="contained" startIcon={<EditIcon />} component={Link} to={`/product/update/${routeParams.id}`}>
+            {t('common:actions.edit')}
+          </Button>
+        )}
       </Box>
+      </Paper>
     </Container>
   );
-}
+}

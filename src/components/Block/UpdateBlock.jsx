@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Paper from '@mui/material/Paper';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
@@ -100,6 +101,10 @@ export function UpdateBlock() {
                 position: 'top-center',
               },
             );
+            //citas que se cancelaron por caer en el bloqueo
+            if (response.data.cancelled_appointments > 0) {
+              toast(t('messages.cancelledAppointments', { count: response.data.cancelled_appointments }), { icon: '⚠️', duration: 6000 });
+            }
             return navigate('/block-table');
           }
         })
@@ -136,7 +141,8 @@ export function UpdateBlock() {
 
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
-    <>
+    //el formulario va en una tarjeta blanca centrada
+    <Paper sx={{ p: { xs: 2, md: 4 }, maxWidth: 1100, mx: 'auto' }}>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
@@ -145,7 +151,7 @@ export function UpdateBlock() {
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               {loadedBranches && (
                 <Controller
                   name="branch_id"
@@ -153,13 +159,13 @@ export function UpdateBlock() {
                   render={({ field }) => <SelectBranch field={field} data={dataBranches} />}
                 />
               )}
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.branch_id ? errors.branch_id.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="block_date"
                 control={control}
@@ -178,31 +184,31 @@ export function UpdateBlock() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="start_time"
                 control={control}
                 render={({ field }) => <SelectHour field={field} id="start_time" label={t('common:range.startTime')} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.start_time ? errors.start_time.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="end_time"
                 control={control}
                 render={({ field }) => <SelectHour field={field} id="end_time" label={t('common:range.endTime')} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.end_time ? errors.end_time.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="reason"
                 control={control}
@@ -228,6 +234,6 @@ export function UpdateBlock() {
           </Grid>
         </Grid>
       </form>
-    </>
+    </Paper>
   );
 }

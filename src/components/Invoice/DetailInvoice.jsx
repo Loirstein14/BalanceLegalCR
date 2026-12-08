@@ -118,13 +118,13 @@ export function DetailInvoice() {
   };
 
   return (
-    <Container component="main" maxWidth="md" sx={{ mt: 4, mb: 2 }}>
+    <Container maxWidth="md" sx={{ mt: 4, mb: 2 }}>
       {data && (
         <Paper elevation={3} sx={{ p: { xs: 2, md: 4 } }}>
           {/* encabezado */}
           <Grid container spacing={2} sx={{ alignItems: 'flex-start' }}>
             <Grid size={{ xs: 12, sm: 7 }}>
-              <Typography variant="h5" component="h1" color="secondary" sx={{ fontWeight: 'bold' }}>
+              <Typography variant="h5" component="h1" color="primary" sx={{ fontWeight: 'bold' }}>
                 {data.business_name}
               </Typography>
               <Typography variant="subtitle1">{data.branch_name}</Typography>
@@ -178,12 +178,12 @@ export function DetailInvoice() {
           <TableContainer sx={{ mt: 3 }}>
             <Table size="small">
               <TableHead>
-                <TableRow sx={{ backgroundColor: 'secondary.main' }}>
-                  <TableCell sx={{ color: 'common.white', fontWeight: 'bold' }}>{t('fields.description')}</TableCell>
-                  <TableCell sx={{ color: 'common.white', fontWeight: 'bold' }}>{t('fields.type')}</TableCell>
-                  <TableCell align="right" sx={{ color: 'common.white', fontWeight: 'bold' }}>{t('fields.quantity')}</TableCell>
-                  <TableCell align="right" sx={{ color: 'common.white', fontWeight: 'bold' }}>{t('fields.price')}</TableCell>
-                  <TableCell align="right" sx={{ color: 'common.white', fontWeight: 'bold' }}>{t('fields.subtotal')}</TableCell>
+                <TableRow>
+                  <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.description')}</TableCell>
+                  <TableCell sx={{ fontWeight: 'bold' }}>{t('fields.type')}</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 'bold' }}>{t('fields.quantity')}</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 'bold' }}>{t('fields.price')}</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 'bold' }}>{t('fields.subtotal')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -235,12 +235,12 @@ export function DetailInvoice() {
           {t('common:actions.back')}
         </Button>
         {data && (
-          <Button variant="outlined" color="secondary" startIcon={<PrintIcon />} onClick={() => window.print()}>
+          <Button variant="outlined" color="primary" startIcon={<PrintIcon />} onClick={() => window.print()}>
             {t('detail.print')}
           </Button>
         )}
         {data && (
-          <Button variant="outlined" color="secondary" startIcon={<PictureAsPdfIcon />} disabled={working} onClick={() => download(data)}>
+          <Button variant="outlined" color="primary" startIcon={<PictureAsPdfIcon />} disabled={working} onClick={() => download(data)}>
             {t('detail.download')}
           </Button>
         )}

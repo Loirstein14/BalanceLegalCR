@@ -11,12 +11,18 @@ import { UserContext } from '../../context/UserContext';
 import { money, number } from '../../i18n/format';
 import { StatCard } from './StatCard';
 import { ChartCard } from './ChartCard';
+import { useIsDark } from '../Common/useIsDark';
 
-//azul del tema para los gráficos de una sola serie
-const NAVY = '#1A3D6E';
-//líneas de fondo suaves para que no compitan con las barras
-const GRID = '#E0E0E0';
-const AXIS = { fontSize: 12, fill: '#555' };
+//colores de los gráficos para cada tema porque recharts no lee el tema de MUI
+const chartColors = (isDark) => ({
+  //azul de la marca para los gráficos de una sola serie
+  BAR: isDark ? '#8EA8E0' : '#1A3D6E',
+  //líneas de fondo suaves para que no compitan con las barras
+  GRID: isDark ? '#25304A' : '#E0E0E0',
+  AXIS: { fontSize: 12, fill: isDark ? '#A3ADC2' : '#555' },
+  CURSOR: { fill: isDark ? 'rgba(171,176,244,0.08)' : 'rgba(26,61,110,0.06)' },
+  TIP: isDark ? { backgroundColor: '#121A2B', border: '1px solid #25304A', color: '#E6EAF2' } : undefined,
+});
 
 //tablero de control del administrador y del encargado
 export function Dashboard() {
@@ -24,6 +30,7 @@ export function Dashboard() {
   const { decodeToken, autorize } = useContext(UserContext);
   const userData = decodeToken();
   const isAdmin = autorize({ requiredRoles: ['Administrador'] });
+  const { BAR, GRID, AXIS, CURSOR, TIP } = chartColors(useIsDark());
   //abre con la fecha de hoy de la computadora
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [data, setData] = useState(null);
@@ -79,8 +86,8 @@ export function Dashboard() {
       <CartesianGrid horizontal={false} stroke={GRID} />
       <XAxis type="number" allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
       <YAxis type="category" dataKey="name" width={170} tick={AXIS} axisLine={false} tickLine={false} />
-      <Tooltip formatter={soldTooltip} cursor={{ fill: 'rgba(26,61,110,0.06)' }} />
-      <Bar dataKey="quantity" fill={NAVY} radius={[0, 4, 4, 0]} maxBarSize={28}>
+      <Tooltip formatter={soldTooltip} cursor={CURSOR} contentStyle={TIP} />
+      <Bar dataKey="quantity" fill={BAR} radius={[0, 4, 4, 0]} maxBarSize={28}>
         <LabelList dataKey="quantity" position="right" style={AXIS} />
       </Bar>
     </BarChart>
@@ -90,7 +97,7 @@ export function Dashboard() {
     <Box sx={{ py: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <Box>
-          <Typography variant="h5" component="h1" color="secondary" sx={{ fontWeight: 'bold' }}>
+          <Typography variant="h5" component="h1" color="primary" sx={{ fontWeight: 'bold' }}>
             {t('title')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -130,7 +137,7 @@ export function Dashboard() {
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
               <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} width={30} />
-              <Tooltip formatter={(value) => [number(value), t('tooltip.appointments')]} cursor={{ fill: 'rgba(26,61,110,0.06)' }} />
+              <Tooltip formatter={(value) => [number(value), t('tooltip.appointments')]} cursor={CURSOR} contentStyle={TIP} />
               {/* el color de cada barra viene en el campo fill de los datos */}
               <Bar dataKey="total" radius={[4, 4, 0, 0]} maxBarSize={48}>
                 <LabelList dataKey="total" position="top" formatter={label} style={AXIS} />
@@ -145,8 +152,8 @@ export function Dashboard() {
                 <CartesianGrid vertical={false} stroke={GRID} />
                 <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
                 <YAxis allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} width={30} />
-                <Tooltip formatter={(value) => [number(value), t('tooltip.appointments')]} cursor={{ fill: 'rgba(26,61,110,0.06)' }} />
-                <Bar dataKey="total" fill={NAVY} radius={[4, 4, 0, 0]} maxBarSize={48}>
+                <Tooltip formatter={(value) => [number(value), t('tooltip.appointments')]} cursor={CURSOR} contentStyle={TIP} />
+                <Bar dataKey="total" fill={BAR} radius={[4, 4, 0, 0]} maxBarSize={48}>
                   <LabelList dataKey="total" position="top" formatter={label} style={AXIS} />
                 </Bar>
               </BarChart>

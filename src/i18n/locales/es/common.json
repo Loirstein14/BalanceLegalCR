@@ -19,7 +19,9 @@
     "label": "Idioma"
   },
   "footer": {
-    "university": "Universidad Técnica Nacional"
+    "university": "Universidad Técnica Nacional",
+    "course": "ISW-613 Programación en Ambiente Web I",
+    "role": "Desarrollador"
   },
   "notFound": {
     "alt": "Error 404",
@@ -106,5 +108,9 @@
     "1": "Proforma",
     "2": "Facturado",
     "3": "Anulada"
+  },
+  "theme": {
+    "dark": "Tema oscuro",
+    "light": "Tema claro"
   }
 }

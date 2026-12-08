@@ -5,12 +5,69 @@ body{
   overflow-x: hidden; 
 }
 
+/* enlaces de texto en lavanda oscura para que se lean sobre blanco */
+main a:not(.MuiButtonBase-root):not(.MuiLink-root) {
+  color: #5b62c9;
+  font-weight: 600;
+  text-decoration: none;
+}
+main a:not(.MuiButtonBase-root):not(.MuiLink-root):hover {
+  text-decoration: underline;
+}
+
+/* botón de subir imagen con el estilo de la app */
+input[type='file'] {
+  font: inherit;
+  color: #5b6576;
+  margin-top: 6px;
+}
+input[type='file']::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  color: #1a3d6e;
+  background: #eef0fd;
+  border: 1px solid #abb0f4;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+input[type='file']::file-selector-button:hover {
+  background: #dfe2fb;
+}
+
+/* en el tema oscuro MUI pone la clase dark en el html */
+.dark main a:not(.MuiButtonBase-root):not(.MuiLink-root) {
+  color: #c3c7f8;
+}
+.dark input[type='file'] {
+  color: #a3adc2;
+}
+.dark input[type='file']::file-selector-button {
+  color: #e6eaf2;
+  background: #1a2438;
+  border-color: #5b62c9;
+}
+
 /* al imprimir solo sale el comprobante */
 @media print {
   .no-print {
     display: none !important;
   }
   body {
-    background: #fff;
+    background: #fff !important;
+  }
+  /* sin sombras y en blanco aunque esté el tema oscuro */
+  .MuiPaper-root {
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  .dark .MuiPaper-root,
+  .dark .MuiTypography-root,
+  .dark .MuiTableCell-root {
+    color: #1c2533 !important;
+  }
+  .dark .MuiTableCell-head {
+    background: #f3f5fa !important;
   }
 }

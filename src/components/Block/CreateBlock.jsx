@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Paper from '@mui/material/Paper';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
@@ -119,6 +120,11 @@ export function CreateBlock() {
                 position: 'top-center',
               },
             );
+            //citas que se cancelaron por caer en el bloqueo
+            const cancelled = response.data.reduce((total, block) => total + block.cancelled_appointments, 0);
+            if (cancelled > 0) {
+              toast(t('messages.cancelledAppointments', { count: cancelled }), { icon: '⚠️', duration: 6000 });
+            }
             return navigate('/block-table');
           }
         })
@@ -155,7 +161,8 @@ export function CreateBlock() {
 
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
-    <>
+    //el formulario va en una tarjeta blanca centrada
+    <Paper sx={{ p: { xs: 2, md: 4 }, maxWidth: 1100, mx: 'auto' }}>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
@@ -164,7 +171,7 @@ export function CreateBlock() {
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               {loadedBranches && (
                 <Controller
                   name="branch_id"
@@ -172,13 +179,13 @@ export function CreateBlock() {
                   render={({ field }) => <SelectBranch field={field} data={dataBranches} />}
                 />
               )}
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.branch_id ? errors.branch_id.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 3 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="start_date"
                 control={control}
@@ -197,7 +204,7 @@ export function CreateBlock() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 3 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="end_date"
                 control={control}
@@ -216,18 +223,18 @@ export function CreateBlock() {
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="weekdays"
                 control={control}
                 render={({ field }) => <SelectWeekdays field={field} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.weekdays ? errors.weekdays.message : ' '}
               </FormHelperText>
               {/* cuántos bloqueos se van a crear y en qué fechas */}
               {rangeOk && (
-                <Typography variant="body2" color={dates.length > 0 ? 'text.secondary' : '#d32f2f'}>
+                <Typography variant="body2" color={dates.length > 0 ? 'text.secondary' : 'error.main'}>
                   {dates.length === 0
                     ? t('common:range.noDates')
                     : `${t('form.preview', { count: dates.length })} ` +
@@ -239,31 +246,31 @@ export function CreateBlock() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="start_time"
                 control={control}
                 render={({ field }) => <SelectHour field={field} id="start_time" label={t('common:range.startTime')} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.start_time ? errors.start_time.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="end_time"
                 control={control}
                 render={({ field }) => <SelectHour field={field} id="end_time" label={t('common:range.endTime')} />}
               />
-              <FormHelperText sx={{ color: '#d32f2f' }}>
+              <FormHelperText sx={{ color: 'error.main' }}>
                 {errors.end_time ? errors.end_time.message : ' '}
               </FormHelperText>
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="reason"
                 control={control}
@@ -289,6 +296,6 @@ export function CreateBlock() {
           </Grid>
         </Grid>
       </form>
-    </>
+    </Paper>
   );
 }
