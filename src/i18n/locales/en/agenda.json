@@ -1,0 +1,17 @@
+{
+  "title": "Weekly calendar · {{branch}}",
+  "today": "Today",
+  "previous": "Back",
+  "next": "Next",
+  "week": "Week",
+  "day": "Day",
+  "date": "Date",
+  "time": "Time",
+  "event": "Appointment",
+  "empty": "There are no appointments in this range",
+  "more": "+{{count}} more",
+  "open": "Office hours",
+  "blocked": "Blocked",
+  "noSchedule": "The branch has no schedule for this week",
+  "noBranch": "Your user has no branch assigned"
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Agenda semanal · {{branch}}",
+  "today": "Hoy",
+  "previous": "Anterior",
+  "next": "Siguiente",
+  "week": "Semana",
+  "day": "Día",
+  "date": "Fecha",
+  "time": "Hora",
+  "event": "Cita",
+  "empty": "No hay citas en estas fechas",
+  "more": "+{{count}} más",
+  "open": "Horario de atención",
+  "blocked": "Bloqueado",
+  "noSchedule": "La sucursal no tiene horario registrado para esta semana",
+  "noBranch": "Su usuario no tiene una sucursal asignada"
+}
