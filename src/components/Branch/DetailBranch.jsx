@@ -63,7 +63,8 @@ export function DetailBranch() {
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
 
   return (
-    <Container component="main" sx={{ mt: 4, mb: 2 }}>
+    <Container sx={{ mt: 4, mb: 2 }}>
+      <Paper sx={{ p: { xs: 2, md: 4 } }}>
       {data && (
         <Grid container spacing={4}>
           <Grid size={{ xs: 12, md: 7 }}>
@@ -113,6 +114,7 @@ export function DetailBranch() {
           {t('common:actions.edit')}
         </Button>
       </Box>
+      </Paper>
     </Container>
   );
 }

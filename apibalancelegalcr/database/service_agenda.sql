@@ -376,8 +376,173 @@ CREATE TABLE invoice_items (
 -- DATOS
 -- ---------------------------------------------------------------------
 
--- las llaves foráneas se revisan al final para no depender del orden
-SET FOREIGN_KEY_CHECKS = 0;
+-- en orden de dependencia: primero las tablas padre y luego las hijas
+
+-- roles
+INSERT INTO `roles` (`id`, `code`, `name`, `created_at`, `updated_at`) VALUES
+(1, 'client', 'Cliente', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(2, 'manager', 'Encargado', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(3, 'admin', 'Administrador', '2026-11-24 10:53:41', '2026-11-24 10:53:41');
+
+-- branches
+INSERT INTO `branches` (`id`, `name`, `description`, `address`, `phone`, `email`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'Oficina Central', 'Oficina principal de Balance Legal. Atención en derecho civil, de familia, notarial y trámites registrales.', 'El Rodeo de San Isidro, Alajuela', '2430-1580', 'central@balancelegal.co.cr', 1, '2026-11-24 10:53:41', '2026-12-07 20:57:35'),
+(2, 'Sucursal Heredia', 'Atención en derecho laboral y de familia para la provincia de Heredia, con citas presenciales y virtuales.', 'Heredia centro, 100 m norte del parque central', '2260-4471', 'heredia@balancelegal.co.cr', 1, '2026-11-24 10:53:43', '2026-12-07 20:57:35'),
+(3, 'Sucursal San José', 'Servicios notariales, constitución de sociedades y traspasos para empresas y particulares de la capital.', 'San José, Barrio Escalante, avenida 7', '2222-9036', 'sanjose@balancelegal.co.cr', 1, '2026-11-24 10:53:43', '2026-12-07 20:57:35'),
+(4, 'Sucursal Cartago', 'Atención en derecho agrario, sucesiones y trámites de propiedades para la zona de Cartago.', 'Cartago centro, 200 m sur de la Basílica de los Ángeles', '2551-7814', 'cartago@balancelegal.co.cr', 1, '2026-11-24 10:53:44', '2026-12-07 20:57:35');
+
+-- business_settings
+INSERT INTO `business_settings` (`id`, `business_name`, `legal_id`, `about_text`, `logo_path`, `primary_color`, `secondary_color`, `currency_code`, `tax_rate`, `timezone`, `client_cancel_hours`, `manager_cancel_hours`, `created_at`, `updated_at`) VALUES
+(1, 'Balance Legal CR', NULL, 'Servicios legales y notariales con atención personalizada.', NULL, '#0001B4', '#ABB0F4', 'CRC', 13.00, 'America/Costa_Rica', 24, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41');
+
+-- users
+INSERT INTO `users` (`id`, `role_id`, `branch_id`, `first_name`, `last_name`, `id_number`, `email`, `password_hash`, `phone`, `address`, `birth_date`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 3, NULL, 'Alejandra', 'Chavarría', '1-1024-0587', 'achavarria@balancelegal.co.cr', '$2y$10$YPmKyRymTkKHYaDAT3cYkOcwN6L8xwOolWwT1.dC1Z1WumaB.pkCi', '8846-2310', 'El Rodeo de San Isidro, Alajuela, 300 m este de la iglesia', '1985-03-14', 1, '2026-11-24 10:53:41', '2026-12-07 20:55:49'),
+(2, 2, 1, 'Adrián', 'Pérez', '1-1187-0942', 'aperez@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8721-4506', 'San Isidro de Alajuela, residencial Los Robles, casa 12', '1990-07-22', 1, '2026-11-24 10:53:41', '2026-12-07 20:55:49'),
+(3, 2, 2, 'Mariana', 'Rojas Vega', '4-0215-0733', 'mrojas@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8390-1174', 'Santo Domingo de Heredia, 200 m norte del parque', '1988-11-05', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
+(4, 2, 3, 'Daniel', 'Mora Castro', '1-1302-0418', 'dmora@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8654-9821', 'San José, Barrio Escalante, calle 33, edificio Vista Azul', '1987-01-30', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
+(5, 1, NULL, 'Carlos', 'Jiménez Solano', '2-0634-0219', 'carlos.jimenez@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8701-5532', 'Alajuela centro, 150 m sur del Mercado Central', '1992-04-18', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
+(6, 1, NULL, 'María Fernanda', 'Araya Quesada', '2-0712-0486', 'maria.araya@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8825-0917', 'Barva de Heredia, frente a la plaza de deportes', '1995-09-02', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
+(7, 1, NULL, 'José Pablo', 'Vargas Ureña', '1-1520-0374', 'jose.vargas@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8364-7781', 'Curridabat, urbanización José María Zeledón, casa 4B', '1983-12-11', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
+(8, 1, NULL, 'Ana Lucía', 'Hernández Brenes', '4-0256-0698', 'ana.hernandez@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8619-4425', 'Grecia centro, 100 m oeste de la iglesia de metal', '1998-06-25', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
+(9, 1, NULL, 'Esteban', 'Salazar Murillo', '2-0805-0143', 'esteban.salazar@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8957-3016', 'Paraíso de Cartago, 50 m norte de la escuela', '1979-02-08', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
+(10, 2, NULL, 'Valeria', 'Campos Ruiz', '3-0498-0261', 'vcampos@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8517-3348', 'Tres Ríos, La Unión de Cartago, condominio El Sol', '1991-10-14', 1, '2026-11-24 10:53:44', '2026-12-07 20:55:49'),
+(11, 2, NULL, 'Andrés', 'Quirós Méndez', '1-1456-0890', 'aquiros@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8932-6057', 'Escazú centro, 200 m sur de la municipalidad', '1989-05-27', 1, '2026-11-24 10:53:44', '2026-12-07 20:55:49'),
+(12, 2, NULL, 'Sofía', 'Brenes Alfaro', '2-0781-0315', 'sbrenes@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8478-2269', 'San Pablo de Heredia, residencial Las Flores, casa 21', '1993-08-19', 1, '2026-11-24 10:53:44', '2026-12-07 20:55:49');
+
+-- providers
+INSERT INTO `providers` (`id`, `user_id`, `branch_id`, `display_name`, `title`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 'Licda. Alejandra Chavarría', 'Abogada y Notaria', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(2, 2, 1, 'Lic. Adrián Pérez', 'Abogado', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(3, 3, 2, 'Licda. Mariana Rojas', 'Abogada', 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43'),
+(4, 4, 3, 'Lic. Daniel Mora', 'Abogado y Notario', 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43');
+
+-- product_categories
+INSERT INTO `product_categories` (`id`, `name`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'Certificaciones', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(2, 'Copias certificadas', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(3, 'Libros legales', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41');
+
+-- products
+INSERT INTO `products` (`id`, `category_id`, `name`, `description`, `price`, `image_path`, `delivery_format`, `delivery_days`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Certificación de personería jurídica', 'Documento emitido por notario que acredita la existencia de una sociedad y quién la representa legalmente.', 15000.00, 'product-1.jpg', 'digital', 1, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
+(2, 2, 'Copia certificada de escritura', 'Copia fiel de una escritura del protocolo del notario, con sello y firma, válida para trámites oficiales.', 10000.00, 'product-2.jpg', 'physical', 2, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
+(3, 3, 'Juego de libros legales de sociedad', 'Libros de actas de asamblea de socios, junta directiva y registro de accionistas, legalizados.', 45000.00, 'product-3.jpg', 'physical', 5, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
+(4, 1, 'Certificación de propiedad inmueble', 'Certificación notarial con la información registral de una propiedad: dueño, medida, gravámenes y anotaciones.', 8000.00, 'product-4.jpg', 'digital', 1, 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43'),
+(5, 2, 'Copia certificada de expediente', 'Copia certificada de un expediente judicial o administrativo para presentar ante otra institución.', 12000.00, 'product-5.jpg', 'physical', 3, 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43'),
+(6, 3, 'Libro de actas de asamblea', 'Libro individual para registrar las actas de asamblea de una sociedad, legalizado ante el Registro Nacional.', 18000.00, 'product-6.jpg', 'physical', 4, 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43');
+
+-- services
+INSERT INTO `services` (`id`, `name`, `description`, `price`, `duration_minutes`, `image_path`, `modality`, `requirements`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'Consulta legal', 'Reunión presencial con un abogado para analizar su caso y orientarle sobre los pasos a seguir.', 30000.00, 60, NULL, 'in_person', 'Cédula de identidad', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
+(2, 'Escrituras y traspasos', 'Elaboración e inscripción de escrituras de compraventa y traspaso de vehículos o inmuebles.', 80000.00, 60, NULL, 'in_person', 'Cédula y documentos del bien', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
+(3, 'Consulta legal virtual', 'Asesoría legal por videollamada para consultas que no requieren documentos originales.', 25000.00, 60, NULL, 'virtual', NULL, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
+(4, 'Asesoría en derecho laboral', 'Análisis de despidos, liquidaciones, horas extra y otros conflictos entre patrono y trabajador.', 35000.00, 60, NULL, 'in_person', 'Contrato laboral, colillas de pago o carta de despido', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(5, 'Divorcio por mutuo acuerdo', 'Redacción del convenio y presentación del divorcio ante notario cuando ambas partes están de acuerdo.', 150000.00, 120, NULL, 'in_person', 'Cédula de ambos cónyuges y certificación de matrimonio', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44');
+
+-- branch_services
+INSERT INTO `branch_services` (`branch_id`, `service_id`, `created_at`) VALUES
+(1, 1, '2026-11-24 10:53:41'),
+(1, 2, '2026-11-24 10:53:41'),
+(1, 3, '2026-11-24 10:53:41'),
+(1, 4, '2026-11-24 10:53:44'),
+(1, 5, '2026-11-24 10:53:44'),
+(2, 1, '2026-11-24 10:53:43'),
+(2, 3, '2026-11-24 10:53:43'),
+(2, 4, '2026-11-24 10:53:44'),
+(3, 1, '2026-11-24 10:53:43'),
+(3, 2, '2026-11-24 10:53:43'),
+(3, 3, '2026-11-24 10:53:43'),
+(3, 5, '2026-11-24 10:53:44'),
+(4, 1, '2026-11-24 10:53:44'),
+(4, 3, '2026-11-24 10:53:44'),
+(4, 4, '2026-11-24 10:53:44');
+
+-- branch_schedules
+INSERT INTO `branch_schedules` (`id`, `branch_id`, `schedule_date`, `start_time`, `end_time`, `created_at`, `updated_at`) VALUES
+(1, 1, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(2, 1, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(3, 1, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(4, 1, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(6, 2, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(7, 2, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(8, 2, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(9, 2, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(10, 2, '2026-12-01', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(11, 3, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(12, 3, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(13, 3, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(14, 3, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(15, 3, '2026-12-01', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(16, 4, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(17, 4, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(18, 4, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(19, 4, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(20, 4, '2026-12-01', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(26, 4, '2027-01-18', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
+(27, 4, '2027-01-19', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
+(28, 4, '2027-01-20', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
+(29, 4, '2027-01-21', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
+(30, 4, '2027-01-22', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
+(31, 1, '2026-12-01', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(32, 1, '2026-12-02', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(33, 1, '2026-12-03', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(34, 1, '2026-12-04', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(35, 1, '2026-12-07', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(36, 1, '2026-12-08', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(37, 1, '2026-12-09', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(38, 1, '2026-12-10', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(39, 1, '2026-12-11', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(40, 1, '2026-12-14', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(41, 1, '2026-12-15', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(42, 1, '2026-12-16', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(43, 1, '2026-12-17', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(44, 1, '2026-12-18', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(45, 1, '2026-12-21', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(46, 1, '2026-12-22', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(47, 1, '2026-12-23', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(48, 1, '2026-12-24', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(49, 1, '2026-12-28', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(50, 1, '2026-12-29', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(51, 1, '2026-12-30', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(52, 1, '2026-12-31', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(53, 1, '2027-01-04', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(54, 1, '2027-01-05', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(55, 1, '2027-01-06', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(56, 1, '2027-01-07', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(57, 1, '2027-01-08', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(58, 1, '2027-01-11', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(59, 1, '2027-01-12', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(60, 1, '2027-01-13', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(61, 1, '2027-01-14', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(62, 1, '2027-01-15', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(63, 1, '2027-01-18', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(64, 1, '2027-01-19', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(65, 1, '2027-01-20', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(66, 1, '2027-01-21', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(67, 1, '2027-01-22', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(68, 1, '2027-01-25', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(69, 1, '2027-01-26', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(70, 1, '2027-01-27', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(71, 1, '2027-01-28', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
+(72, 1, '2027-01-29', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35');
+
+-- schedule_blocks
+INSERT INTO `schedule_blocks` (`id`, `branch_id`, `provider_id`, `block_date`, `start_time`, `end_time`, `reason`, `created_by`, `created_at`, `updated_at`) VALUES
+(1, 1, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Capacitación interna del personal', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(2, 2, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Inventario de expedientes', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(3, 3, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Mantenimiento de la oficina', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
+(4, 4, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Jornada de atención comunitaria', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44');
+
+-- appointment_statuses
+INSERT INTO `appointment_statuses` (`id`, `code`, `name`, `color_hex`, `created_at`, `updated_at`) VALUES
+(1, 'pending', 'Pendiente', '#F59E0B', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(2, 'confirmed', 'Confirmada', '#2563EB', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(3, 'rescheduled', 'Reprogramada', '#7C3AED', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(4, 'completed', 'Completada', '#16A34A', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(5, 'cancelled', 'Cancelada', '#DC2626', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(6, 'no_show', 'No asistió', '#6B7280', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(7, 'in_progress', 'En proceso', '#0891B2', '2026-12-05 12:59:55', '2026-12-05 12:59:55');
 
 -- appointments
 INSERT INTO `appointments` (`id`, `client_id`, `provider_id`, `branch_id`, `service_id`, `status_id`, `starts_at`, `ends_at`, `notes`, `created_by`, `reminder_sent_at`, `cancelled_at`, `cancellation_reason`, `created_at`, `updated_at`) VALUES
@@ -399,6 +564,13 @@ INSERT INTO `appointments` (`id`, `client_id`, `provider_id`, `branch_id`, `serv
 (16, 6, 2, 1, 1, 5, '2026-11-30 13:00:00', '2026-11-30 14:00:00', NULL, 2, NULL, '2026-11-26 12:17:19', 'Emergencia Familiar', '2026-11-26 12:16:42', '2026-11-26 12:17:19'),
 (17, 7, 2, 1, 2, 5, '2026-11-30 10:00:00', '2026-11-30 11:00:00', NULL, 2, NULL, '2026-11-26 12:26:33', 'Emergencia Familiar', '2026-11-26 12:26:04', '2026-11-26 12:26:33'),
 (18, 5, 2, 1, 1, 1, '2027-01-27 11:00:00', '2027-01-27 12:00:00', NULL, 5, NULL, NULL, NULL, '2026-12-05 15:37:45', '2026-12-05 15:37:45');
+
+-- booking_questions
+INSERT INTO `booking_questions` (`id`, `service_id`, `question_text`, `answer_type`, `is_required`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, NULL, 'Describa brevemente el motivo de su consulta', 'text', 1, 1, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(2, NULL, '¿Ha recibido asesoría legal previa sobre este caso?', 'yes_no', 1, 2, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(3, NULL, '¿Tiene alguna fecha límite o audiencia próxima?', 'yes_no', 1, 3, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(4, NULL, '¿Cuántas personas están involucradas en el caso?', 'number', 1, 4, 1, '2026-11-24 10:53:46', '2026-11-24 10:53:46');
 
 -- appointment_answers
 INSERT INTO `appointment_answers` (`appointment_id`, `question_id`, `answer_text`, `created_at`) VALUES
@@ -475,120 +647,11 @@ INSERT INTO `appointment_answers` (`appointment_id`, `question_id`, `answer_text
 (18, 3, 'No', '2026-12-05 15:37:45'),
 (18, 4, '1', '2026-12-05 15:37:45');
 
--- appointment_statuses
-INSERT INTO `appointment_statuses` (`id`, `code`, `name`, `color_hex`, `created_at`, `updated_at`) VALUES
-(1, 'pending', 'Pendiente', '#F59E0B', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(2, 'confirmed', 'Confirmada', '#2563EB', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(3, 'rescheduled', 'Reprogramada', '#7C3AED', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(4, 'completed', 'Completada', '#16A34A', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(5, 'cancelled', 'Cancelada', '#DC2626', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(6, 'no_show', 'No asistió', '#6B7280', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(7, 'in_progress', 'En proceso', '#0891B2', '2026-12-05 12:59:55', '2026-12-05 12:59:55');
-
--- booking_questions
-INSERT INTO `booking_questions` (`id`, `service_id`, `question_text`, `answer_type`, `is_required`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, NULL, 'Describa brevemente el motivo de su consulta', 'text', 1, 1, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(2, NULL, '¿Ha recibido asesoría legal previa sobre este caso?', 'yes_no', 1, 2, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(3, NULL, '¿Tiene alguna fecha límite o audiencia próxima?', 'yes_no', 1, 3, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(4, NULL, '¿Cuántas personas están involucradas en el caso?', 'number', 1, 4, 1, '2026-11-24 10:53:46', '2026-11-24 10:53:46');
-
--- branches
-INSERT INTO `branches` (`id`, `name`, `description`, `address`, `phone`, `email`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Oficina Central', 'Oficina principal de Balance Legal. Atención en derecho civil, de familia, notarial y trámites registrales.', 'El Rodeo de San Isidro, Alajuela', '2430-1580', 'central@balancelegal.co.cr', 1, '2026-11-24 10:53:41', '2026-12-07 20:57:35'),
-(2, 'Sucursal Heredia', 'Atención en derecho laboral y de familia para la provincia de Heredia, con citas presenciales y virtuales.', 'Heredia centro, 100 m norte del parque central', '2260-4471', 'heredia@balancelegal.co.cr', 1, '2026-11-24 10:53:43', '2026-12-07 20:57:35'),
-(3, 'Sucursal San José', 'Servicios notariales, constitución de sociedades y traspasos para empresas y particulares de la capital.', 'San José, Barrio Escalante, avenida 7', '2222-9036', 'sanjose@balancelegal.co.cr', 1, '2026-11-24 10:53:43', '2026-12-07 20:57:35'),
-(4, 'Sucursal Cartago', 'Atención en derecho agrario, sucesiones y trámites de propiedades para la zona de Cartago.', 'Cartago centro, 200 m sur de la Basílica de los Ángeles', '2551-7814', 'cartago@balancelegal.co.cr', 1, '2026-11-24 10:53:44', '2026-12-07 20:57:35');
-
--- branch_schedules
-INSERT INTO `branch_schedules` (`id`, `branch_id`, `schedule_date`, `start_time`, `end_time`, `created_at`, `updated_at`) VALUES
-(1, 1, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(2, 1, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(3, 1, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(4, 1, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(6, 2, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(7, 2, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(8, 2, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(9, 2, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(10, 2, '2026-12-01', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(11, 3, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(12, 3, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(13, 3, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(14, 3, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(15, 3, '2026-12-01', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(16, 4, '2026-11-25', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(17, 4, '2026-11-26', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(18, 4, '2026-11-27', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(19, 4, '2026-11-30', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(20, 4, '2026-12-01', '08:00:00', '17:00:00', '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(26, 4, '2027-01-18', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
-(27, 4, '2027-01-19', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
-(28, 4, '2027-01-20', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
-(29, 4, '2027-01-21', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
-(30, 4, '2027-01-22', '08:00:00', '17:00:00', '2026-11-26 12:29:43', '2026-11-26 12:29:43'),
-(31, 1, '2026-12-01', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(32, 1, '2026-12-02', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(33, 1, '2026-12-03', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(34, 1, '2026-12-04', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(35, 1, '2026-12-07', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(36, 1, '2026-12-08', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(37, 1, '2026-12-09', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(38, 1, '2026-12-10', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(39, 1, '2026-12-11', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(40, 1, '2026-12-14', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(41, 1, '2026-12-15', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(42, 1, '2026-12-16', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(43, 1, '2026-12-17', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(44, 1, '2026-12-18', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(45, 1, '2026-12-21', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(46, 1, '2026-12-22', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(47, 1, '2026-12-23', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(48, 1, '2026-12-24', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(49, 1, '2026-12-28', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(50, 1, '2026-12-29', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(51, 1, '2026-12-30', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(52, 1, '2026-12-31', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(53, 1, '2027-01-04', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(54, 1, '2027-01-05', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(55, 1, '2027-01-06', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(56, 1, '2027-01-07', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(57, 1, '2027-01-08', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(58, 1, '2027-01-11', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(59, 1, '2027-01-12', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(60, 1, '2027-01-13', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(61, 1, '2027-01-14', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(62, 1, '2027-01-15', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(63, 1, '2027-01-18', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(64, 1, '2027-01-19', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(65, 1, '2027-01-20', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(66, 1, '2027-01-21', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(67, 1, '2027-01-22', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(68, 1, '2027-01-25', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(69, 1, '2027-01-26', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(70, 1, '2027-01-27', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(71, 1, '2027-01-28', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35'),
-(72, 1, '2027-01-29', '08:00:00', '17:00:00', '2026-12-07 20:57:35', '2026-12-07 20:57:35');
-
--- branch_services
-INSERT INTO `branch_services` (`branch_id`, `service_id`, `created_at`) VALUES
-(1, 1, '2026-11-24 10:53:41'),
-(1, 2, '2026-11-24 10:53:41'),
-(1, 3, '2026-11-24 10:53:41'),
-(1, 4, '2026-11-24 10:53:44'),
-(1, 5, '2026-11-24 10:53:44'),
-(2, 1, '2026-11-24 10:53:43'),
-(2, 3, '2026-11-24 10:53:43'),
-(2, 4, '2026-11-24 10:53:44'),
-(3, 1, '2026-11-24 10:53:43'),
-(3, 2, '2026-11-24 10:53:43'),
-(3, 3, '2026-11-24 10:53:43'),
-(3, 5, '2026-11-24 10:53:44'),
-(4, 1, '2026-11-24 10:53:44'),
-(4, 3, '2026-11-24 10:53:44'),
-(4, 4, '2026-11-24 10:53:44');
-
--- business_settings
-INSERT INTO `business_settings` (`id`, `business_name`, `legal_id`, `about_text`, `logo_path`, `primary_color`, `secondary_color`, `currency_code`, `tax_rate`, `timezone`, `client_cancel_hours`, `manager_cancel_hours`, `created_at`, `updated_at`) VALUES
-(1, 'Balance Legal CR', NULL, 'Servicios legales y notariales con atención personalizada.', NULL, '#0001B4', '#ABB0F4', 'CRC', 13.00, 'America/Costa_Rica', 24, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41');
+-- invoice_statuses
+INSERT INTO `invoice_statuses` (`id`, `code`, `name`, `created_at`, `updated_at`) VALUES
+(1, 'proforma', 'Proforma', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
+(2, 'issued', 'Facturado', '2026-11-24 10:53:41', '2026-11-24 10:53:46'),
+(3, 'void', 'Anulada', '2026-11-24 10:53:41', '2026-11-24 10:53:41');
 
 -- invoices
 INSERT INTO `invoices` (`id`, `invoice_number`, `appointment_id`, `client_id`, `branch_id`, `status_id`, `issued_by`, `issued_at`, `subtotal`, `tax_total`, `total`, `payment_method`, `amount_received`, `change_due`, `emailed_at`, `created_at`, `updated_at`) VALUES
@@ -652,69 +715,3 @@ INSERT INTO `invoice_items` (`id`, `invoice_id`, `service_id`, `product_id`, `de
 (37, 21, 1, NULL, 'Consulta legal', 1, 30000.00, 13.00, 30000.00, 3900.00, 33900.00, '2026-12-05 15:37:45', '2026-12-05 15:37:45'),
 (40, 22, 4, NULL, 'Asesoría en derecho laboral', 2, 35000.00, 13.00, 70000.00, 9100.00, 79100.00, '2026-12-06 12:31:06', '2026-12-06 12:31:06'),
 (41, 22, NULL, 1, 'Certificación de personería jurídica', 1, 15000.00, 13.00, 15000.00, 1950.00, 16950.00, '2026-12-06 12:31:06', '2026-12-06 12:31:06');
-
--- invoice_statuses
-INSERT INTO `invoice_statuses` (`id`, `code`, `name`, `created_at`, `updated_at`) VALUES
-(1, 'proforma', 'Proforma', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(2, 'issued', 'Facturado', '2026-11-24 10:53:41', '2026-11-24 10:53:46'),
-(3, 'void', 'Anulada', '2026-11-24 10:53:41', '2026-11-24 10:53:41');
-
--- products
-INSERT INTO `products` (`id`, `category_id`, `name`, `description`, `price`, `image_path`, `delivery_format`, `delivery_days`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 1, 'Certificación de personería jurídica', 'Documento emitido por notario que acredita la existencia de una sociedad y quién la representa legalmente.', 15000.00, 'product-1.jpg', 'digital', 1, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
-(2, 2, 'Copia certificada de escritura', 'Copia fiel de una escritura del protocolo del notario, con sello y firma, válida para trámites oficiales.', 10000.00, 'product-2.jpg', 'physical', 2, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
-(3, 3, 'Juego de libros legales de sociedad', 'Libros de actas de asamblea de socios, junta directiva y registro de accionistas, legalizados.', 45000.00, 'product-3.jpg', 'physical', 5, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
-(4, 1, 'Certificación de propiedad inmueble', 'Certificación notarial con la información registral de una propiedad: dueño, medida, gravámenes y anotaciones.', 8000.00, 'product-4.jpg', 'digital', 1, 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43'),
-(5, 2, 'Copia certificada de expediente', 'Copia certificada de un expediente judicial o administrativo para presentar ante otra institución.', 12000.00, 'product-5.jpg', 'physical', 3, 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43'),
-(6, 3, 'Libro de actas de asamblea', 'Libro individual para registrar las actas de asamblea de una sociedad, legalizado ante el Registro Nacional.', 18000.00, 'product-6.jpg', 'physical', 4, 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43');
-
--- product_categories
-INSERT INTO `product_categories` (`id`, `name`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Certificaciones', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(2, 'Copias certificadas', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(3, 'Libros legales', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41');
-
--- providers
-INSERT INTO `providers` (`id`, `user_id`, `branch_id`, `display_name`, `title`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'Licda. Alejandra Chavarría', 'Abogada y Notaria', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(2, 2, 1, 'Lic. Adrián Pérez', 'Abogado', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(3, 3, 2, 'Licda. Mariana Rojas', 'Abogada', 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43'),
-(4, 4, 3, 'Lic. Daniel Mora', 'Abogado y Notario', 1, '2026-11-24 10:53:43', '2026-11-24 10:53:43');
-
--- roles
-INSERT INTO `roles` (`id`, `code`, `name`, `created_at`, `updated_at`) VALUES
-(1, 'client', 'Cliente', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(2, 'manager', 'Encargado', '2026-11-24 10:53:41', '2026-11-24 10:53:41'),
-(3, 'admin', 'Administrador', '2026-11-24 10:53:41', '2026-11-24 10:53:41');
-
--- schedule_blocks
-INSERT INTO `schedule_blocks` (`id`, `branch_id`, `provider_id`, `block_date`, `start_time`, `end_time`, `reason`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, 1, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Capacitación interna del personal', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(2, 2, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Inventario de expedientes', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(3, 3, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Mantenimiento de la oficina', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(4, 4, NULL, '2026-11-28', '08:00:00', '12:00:00', 'Jornada de atención comunitaria', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44');
-
--- services
-INSERT INTO `services` (`id`, `name`, `description`, `price`, `duration_minutes`, `image_path`, `modality`, `requirements`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Consulta legal', 'Reunión presencial con un abogado para analizar su caso y orientarle sobre los pasos a seguir.', 30000.00, 60, NULL, 'in_person', 'Cédula de identidad', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
-(2, 'Escrituras y traspasos', 'Elaboración e inscripción de escrituras de compraventa y traspaso de vehículos o inmuebles.', 80000.00, 60, NULL, 'in_person', 'Cédula y documentos del bien', 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
-(3, 'Consulta legal virtual', 'Asesoría legal por videollamada para consultas que no requieren documentos originales.', 25000.00, 60, NULL, 'virtual', NULL, 1, '2026-11-24 10:53:41', '2026-11-24 10:53:43'),
-(4, 'Asesoría en derecho laboral', 'Análisis de despidos, liquidaciones, horas extra y otros conflictos entre patrono y trabajador.', 35000.00, 60, NULL, 'in_person', 'Contrato laboral, colillas de pago o carta de despido', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44'),
-(5, 'Divorcio por mutuo acuerdo', 'Redacción del convenio y presentación del divorcio ante notario cuando ambas partes están de acuerdo.', 150000.00, 120, NULL, 'in_person', 'Cédula de ambos cónyuges y certificación de matrimonio', 1, '2026-11-24 10:53:44', '2026-11-24 10:53:44');
-
--- users
-INSERT INTO `users` (`id`, `role_id`, `branch_id`, `first_name`, `last_name`, `id_number`, `email`, `password_hash`, `phone`, `address`, `birth_date`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 3, NULL, 'Alejandra', 'Chavarría', '1-1024-0587', 'achavarria@balancelegal.co.cr', '$2y$10$YPmKyRymTkKHYaDAT3cYkOcwN6L8xwOolWwT1.dC1Z1WumaB.pkCi', '8846-2310', 'El Rodeo de San Isidro, Alajuela, 300 m este de la iglesia', '1985-03-14', 1, '2026-11-24 10:53:41', '2026-12-07 20:55:49'),
-(2, 2, 1, 'Adrián', 'Pérez', '1-1187-0942', 'aperez@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8721-4506', 'San Isidro de Alajuela, residencial Los Robles, casa 12', '1990-07-22', 1, '2026-11-24 10:53:41', '2026-12-07 20:55:49'),
-(3, 2, 2, 'Mariana', 'Rojas Vega', '4-0215-0733', 'mrojas@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8390-1174', 'Santo Domingo de Heredia, 200 m norte del parque', '1988-11-05', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
-(4, 2, 3, 'Daniel', 'Mora Castro', '1-1302-0418', 'dmora@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8654-9821', 'San José, Barrio Escalante, calle 33, edificio Vista Azul', '1987-01-30', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
-(5, 1, NULL, 'Carlos', 'Jiménez Solano', '2-0634-0219', 'carlos.jimenez@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8701-5532', 'Alajuela centro, 150 m sur del Mercado Central', '1992-04-18', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
-(6, 1, NULL, 'María Fernanda', 'Araya Quesada', '2-0712-0486', 'maria.araya@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8825-0917', 'Barva de Heredia, frente a la plaza de deportes', '1995-09-02', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
-(7, 1, NULL, 'José Pablo', 'Vargas Ureña', '1-1520-0374', 'jose.vargas@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8364-7781', 'Curridabat, urbanización José María Zeledón, casa 4B', '1983-12-11', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
-(8, 1, NULL, 'Ana Lucía', 'Hernández Brenes', '4-0256-0698', 'ana.hernandez@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8619-4425', 'Grecia centro, 100 m oeste de la iglesia de metal', '1998-06-25', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
-(9, 1, NULL, 'Esteban', 'Salazar Murillo', '2-0805-0143', 'esteban.salazar@balancelegalcr.com', '$2y$10$z8qZsrOl1Y2lSpbj.gKjj.udMS3H90WD1NvWZp/DNka9lCWHtR2tq', '8957-3016', 'Paraíso de Cartago, 50 m norte de la escuela', '1979-02-08', 1, '2026-11-24 10:53:43', '2026-12-07 20:55:49'),
-(10, 2, NULL, 'Valeria', 'Campos Ruiz', '3-0498-0261', 'vcampos@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8517-3348', 'Tres Ríos, La Unión de Cartago, condominio El Sol', '1991-10-14', 1, '2026-11-24 10:53:44', '2026-12-07 20:55:49'),
-(11, 2, NULL, 'Andrés', 'Quirós Méndez', '1-1456-0890', 'aquiros@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8932-6057', 'Escazú centro, 200 m sur de la municipalidad', '1989-05-27', 1, '2026-11-24 10:53:44', '2026-12-07 20:55:49'),
-(12, 2, NULL, 'Sofía', 'Brenes Alfaro', '2-0781-0315', 'sbrenes@balancelegal.co.cr', '$2y$10$0EG2JVCVqS88non3W6Zztu7D3PEX3LiXcBUZ2tkJ.LqlBqPDKiBea', '8478-2269', 'San Pablo de Heredia, residencial Las Flores, casa 21', '1993-08-19', 1, '2026-11-24 10:53:44', '2026-12-07 20:55:49');
-
-SET FOREIGN_KEY_CHECKS = 1;

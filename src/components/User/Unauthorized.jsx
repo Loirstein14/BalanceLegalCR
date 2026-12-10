@@ -9,8 +9,8 @@ import { useTranslation } from 'react-i18next';
 export function Unauthorized() {
   const { t } = useTranslation('user');
   return (
-    <Container component="main" maxWidth="sm" sx={{ mt: 8, mb: 2, textAlign: 'center' }}>
-      <LockIcon color="secondary" sx={{ fontSize: 80 }} />
+    <Container maxWidth="sm" sx={{ mt: 8, mb: 2, textAlign: 'center' }}>
+      <LockIcon sx={{ fontSize: 80, color: 'secondary.dark' }} />
       <Typography component="h1" variant="h3" color="text.primary" gutterBottom>
         {t('unauthorized.title')}
       </Typography>

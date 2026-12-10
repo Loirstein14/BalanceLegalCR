@@ -27,6 +27,8 @@
     "createdMany": "Se crearon {{count}} bloqueos - {{branch}} del {{from}} al {{to}} de {{start}} a {{end}}",
     "updated": "Bloqueo actualizado #{{id}} - {{branch}} {{date}} de {{start}} a {{end}}",
     "createError": "No se pudo crear el bloqueo",
-    "updateError": "No se pudo actualizar el bloqueo"
+    "updateError": "No se pudo actualizar el bloqueo",
+    "cancelledAppointments_one": "Se canceló {{count}} cita que caía en el bloqueo",
+    "cancelledAppointments_other": "Se cancelaron {{count}} citas que caían en el bloqueo"
   }
 }

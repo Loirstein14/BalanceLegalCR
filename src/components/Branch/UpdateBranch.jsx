@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Paper from '@mui/material/Paper';
 import FormControl from '@mui/material/FormControl';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
@@ -134,7 +135,8 @@ export function UpdateBranch() {
 
   if (error) return <p>{t('common:error', { message: error.message })}</p>;
   return (
-    <>
+    //el formulario va en una tarjeta blanca centrada
+    <Paper sx={{ p: { xs: 2, md: 4 }, maxWidth: 1100, mx: 'auto' }}>
       <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
         <Grid container spacing={1}>
           <Grid size={12}>
@@ -143,7 +145,7 @@ export function UpdateBranch() {
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="name"
                 control={control}
@@ -160,7 +162,7 @@ export function UpdateBranch() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 3 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="phone"
                 control={control}
@@ -178,7 +180,7 @@ export function UpdateBranch() {
             </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 3 }}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="email"
                 control={control}
@@ -195,7 +197,7 @@ export function UpdateBranch() {
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="description"
                 control={control}
@@ -214,7 +216,7 @@ export function UpdateBranch() {
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               <Controller
                 name="address"
                 control={control}
@@ -231,7 +233,7 @@ export function UpdateBranch() {
             </FormControl>
           </Grid>
           <Grid size={12}>
-            <FormControl variant="standard" fullWidth sx={{ m: 1 }}>
+            <FormControl variant="outlined" fullWidth sx={{ m: 1 }}>
               {loadedManagers && (
                 <Controller
                   name="managers"
@@ -254,6 +256,6 @@ export function UpdateBranch() {
           </Grid>
         </Grid>
       </form>
-    </>
+    </Paper>
   );
 }

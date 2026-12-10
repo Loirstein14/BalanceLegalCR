@@ -79,5 +79,14 @@
     "createError": "The account could not be created",
     "sessionExpired": "Your session expired, please log in again",
     "forbidden": "Your role is not allowed to do this"
+  },
+  "auth": {
+    "tagline": "Legal and notary advice with personal attention.",
+    "loginSubtitle": "Sign in with your email and password",
+    "points": {
+      "book": "Book your appointment at the branch and time you prefer",
+      "track": "Check the status of your bookings at any time",
+      "invoices": "Get your invoices as PDF by email"
+    }
   }
 }

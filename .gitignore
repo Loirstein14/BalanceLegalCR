@@ -28,3 +28,9 @@ apibalancelegalcr/vendor/
 apibalancelegalcr/Log/
 # Correo y logs de la tarea programada
 apibalancelegalcr/mail.config.php
+# respaldo de la base para el hosting tiene datos y no va a git
+/balance_hosting*.sql
+# archivos para subir al hosting con contraseñas
+/hosting/
+# carpeta del entregable final (documentos e imagenes pesadas)
+/entregable/

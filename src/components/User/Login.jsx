@@ -1,6 +1,5 @@
 import { useContext } from 'react';
-import Container from '@mui/material/Container';
-import Paper from '@mui/material/Paper';
+import Box from '@mui/material/Box';
 import FormControl from '@mui/material/FormControl';
 import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
@@ -14,6 +13,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import UserService from '../../services/UserService';
 import { UserContext } from '../../context/UserContext';
+import { AuthLayout } from './AuthLayout';
 
 //iniciar sesión con correo y contraseña
 export function Login() {
@@ -54,13 +54,14 @@ export function Login() {
   const onError = (errors, e) => console.log(errors, e);
 
   return (
-    <Container component="main" maxWidth="xs" sx={{ mt: 6 }}>
-      <Paper elevation={3} sx={{ p: 4 }}>
+    <AuthLayout>
+      <Box sx={{ maxWidth: 380, mx: 'auto' }}>
         <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
-          <Typography variant="h5" color="secondary" sx={{ fontWeight: 'bold', mb: 2 }}>
-            {t('login.title')}
+          <Typography variant="h5">{t('login.title')}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            {t('auth.loginSubtitle')}
           </Typography>
-          <FormControl variant="standard" fullWidth sx={{ mb: 1 }}>
+          <FormControl variant="outlined" fullWidth sx={{ mb: 1 }}>
             <Controller
               name="email"
               control={control}
@@ -76,7 +77,7 @@ export function Login() {
               )}
             />
           </FormControl>
-          <FormControl variant="standard" fullWidth sx={{ mb: 1 }}>
+          <FormControl variant="outlined" fullWidth sx={{ mb: 1 }}>
             <Controller
               name="password"
               control={control}
@@ -93,14 +94,14 @@ export function Login() {
               )}
             />
           </FormControl>
-          <Button type="submit" variant="contained" color="secondary" fullWidth startIcon={<LoginIcon />}>
+          <Button type="submit" variant="contained" color="primary" size="large" fullWidth startIcon={<LoginIcon />}>
             {t('login.submit')}
           </Button>
           <Typography variant="body2" sx={{ mt: 2, textAlign: 'center' }}>
             {t('login.noAccount')} <Link to="/user/create">{t('login.signupLink')}</Link>
           </Typography>
         </form>
-      </Paper>
-    </Container>
+      </Box>
+    </AuthLayout>
   );
 }

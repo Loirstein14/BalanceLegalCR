@@ -1,6 +1,10 @@
 import React from 'react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+//Roboto local por si no hay internet para la letra Inter
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
 import './index.css';
 //configuración de idiomas antes de pintar la app
 import './i18n';

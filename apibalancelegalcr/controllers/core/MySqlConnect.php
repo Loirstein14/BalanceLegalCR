@@ -27,6 +27,10 @@ class MySqlConnect {
 	public function connect() {
 		try {
 			$this->link = new mysqli ( $this->host, $this->username, $this->password, $this->dbname );
+			//tildes y eñes bien guardadas
+			$this->link->set_charset('utf8mb4');
+			//NOW() y CURDATE() en hora de Costa Rica que no cambia de horario en el año
+			$this->link->query("SET time_zone = '-06:00'");
 			
 		} catch ( Exception $e ) {
 			handleException($e);

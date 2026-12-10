@@ -1,0 +1,10 @@
+# React Router maneja las rutas en el navegador
+# si se recarga /appointment/12 el servidor no tiene ese archivo
+# entonces se manda el index.html y React muestra la pantalla
+RewriteEngine On
+RewriteBase /
+# el API tiene su propio .htaccess y no se toca
+RewriteCond %{REQUEST_URI} !^/appbalancelegalcr/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

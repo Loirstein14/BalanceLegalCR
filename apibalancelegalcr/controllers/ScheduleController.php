@@ -8,7 +8,9 @@ class schedule
         try {
             $response = new Response();
             $scheduleM = new ScheduleModel();
-            $result = $scheduleM->all();
+            //el encargado solo ve su sucursal
+            $idBranch = AuthMiddleware::managerBranch();
+            $result = $idBranch === null ? $scheduleM->all() : $scheduleM->getByBranch($idBranch);
             $response->toJSON($result);
         } catch (Exception $e) {
             handleException($e);
@@ -21,7 +23,10 @@ class schedule
             $response = new Response();
             $scheduleM = new ScheduleModel();
             $result = $scheduleM->get($id);
-            $response->toJSON($result);
+            if (!empty($result) && !AuthMiddleware::canAccess($result->branch_id, null)) {
+                $result = null;
+            }
+            $response->toJSON($result, Lang::get('branch.notYours'));
         } catch (Exception $e) {
             handleException($e);
         }
@@ -32,6 +37,10 @@ class schedule
         try {
             $response = new Response();
             $scheduleM = new ScheduleModel();
+            //el encargado solo ve su sucursal
+            if (AuthMiddleware::managerBranch() !== null) {
+                $idBranch = AuthMiddleware::managerBranch();
+            }
             $result = $scheduleM->getByBranch($idBranch);
             $response->toJSON($result, Lang::get('schedule.empty'));
         } catch (Exception $e) {
@@ -45,6 +54,10 @@ class schedule
             $request = new Request();
             $response = new Response();
             $inputJSON = $request->getJSON();
+            //el encargado solo crea en su sucursal
+            if (AuthMiddleware::managerBranch() !== null) {
+                $inputJSON->branch_id = AuthMiddleware::managerBranch();
+            }
             $scheduleM = new ScheduleModel();
             //revisar fechas días y máximo 3 meses
             $mensaje = $scheduleM->checkRange($inputJSON);
@@ -90,6 +103,16 @@ class schedule
             $request = new Request();
             $response = new Response();
             $inputJSON = $request->getJSON();
+            //el encargado solo cambia lo de su sucursal
+            if (AuthMiddleware::managerBranch() !== null) {
+                $actualM = new ScheduleModel();
+                $actual = empty($inputJSON->id) ? null : $actualM->get($inputJSON->id);
+                if (empty($actual) || $actual->branch_id != AuthMiddleware::managerBranch()) {
+                    $response->toJSON(null, Lang::get('branch.notYours'));
+                    return;
+                }
+                $inputJSON->branch_id = AuthMiddleware::managerBranch();
+            }
             //se valida sin chocar consigo mismo
             $mensaje = $this->validar($inputJSON, $inputJSON->id);
             if ($mensaje) {

@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 export function PageNotFound() {
   const { t } = useTranslation();
   return (
-    <Container component="main" sx={{ mt: 8, mb: 2 }}>
+    <Container sx={{ mt: 8, mb: 2 }}>
       <Grid container spacing={2}>
         <Grid size={4}>
           <Box

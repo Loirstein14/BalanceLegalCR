@@ -27,6 +27,8 @@
     "createdMany": "{{count}} blocks created - {{branch}} from {{from}} to {{to}}, {{start}} to {{end}}",
     "updated": "Block updated #{{id}} - {{branch}} {{date}} from {{start}} to {{end}}",
     "createError": "Could not create the block",
-    "updateError": "Could not update the block"
+    "updateError": "Could not update the block",
+    "cancelledAppointments_one": "{{count}} appointment in the block was cancelled",
+    "cancelledAppointments_other": "{{count}} appointments in the block were cancelled"
   }
 }

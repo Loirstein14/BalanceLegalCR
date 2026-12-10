@@ -121,7 +121,7 @@ export function RescheduleAppointment({ appointment, onChanged }) {
 
   return (
     <>
-      <Button variant="outlined" color="secondary" startIcon={<EventRepeatIcon />} onClick={() => setOpen(true)}>
+      <Button variant="outlined" color="primary" startIcon={<EventRepeatIcon />} onClick={() => setOpen(true)}>
         {t('reschedule.open')}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
@@ -131,7 +131,7 @@ export function RescheduleAppointment({ appointment, onChanged }) {
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               {t('reschedule.rules')}
             </Typography>
-            <FormControl variant="standard" fullWidth sx={{ mb: 2 }}>
+            <FormControl variant="outlined" fullWidth sx={{ mb: 2 }}>
               <Controller
                 name="service_id"
                 control={control}
@@ -141,7 +141,7 @@ export function RescheduleAppointment({ appointment, onChanged }) {
                 {errors.service_id ? errors.service_id.message : ' '}
               </FormHelperText>
             </FormControl>
-            <FormControl variant="standard" fullWidth sx={{ mb: 2 }}>
+            <FormControl variant="outlined" fullWidth sx={{ mb: 2 }}>
               <Controller
                 name="date"
                 control={control}
@@ -157,7 +157,7 @@ export function RescheduleAppointment({ appointment, onChanged }) {
                 )}
               />
             </FormControl>
-            <FormControl variant="standard" fullWidth>
+            <FormControl variant="outlined" fullWidth>
               <Controller
                 name="start_time"
                 control={control}

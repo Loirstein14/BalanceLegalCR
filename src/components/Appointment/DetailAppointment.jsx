@@ -7,7 +7,6 @@ import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
-import Chip from '@mui/material/Chip';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -23,6 +22,7 @@ import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AppointmentService from '../../services/AppointmentService';
 import { useTranslation } from 'react-i18next';
+import { StatusChip } from '../Common/StatusChip';
 import { ChangeStatus } from './Form/ChangeStatus';
 import { CancelAppointment } from './Form/CancelAppointment';
 import { RescheduleAppointment } from './Form/RescheduleAppointment';
@@ -75,17 +75,18 @@ export function DetailAppointment() {
   );
 
   return (
-    <Container component="main" maxWidth="md" sx={{ mt: 4, mb: 2 }}>
+    <Container maxWidth="md" sx={{ mt: 4, mb: 2 }}>
       {data && (
         <Paper elevation={3} sx={{ p: { xs: 2, md: 4 } }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-            <Typography variant="h5" component="h1" color="secondary" sx={{ fontWeight: 'bold' }}>
+            <Typography variant="h5" component="h1" color="primary" sx={{ fontWeight: 'bold' }}>
               {t('detail.title', { id: data.id })}
             </Typography>
             {/* el color del estado viene de la BD */}
-            <Chip
+            <StatusChip
+              size="medium"
               label={t(`common:appointmentStatus.${data.status_id}`, { defaultValue: data.status })}
-              sx={{ backgroundColor: data.status_color, color: 'common.white', fontWeight: 'bold' }}
+              color={data.status_color}
             />
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -95,7 +96,7 @@ export function DetailAppointment() {
 
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="subtitle1" color="secondary" sx={{ fontWeight: 'bold', mb: 1 }}>
+              <Typography variant="overline" sx={{ color: 'secondary.dark', display: 'block', mb: 0.5 }}>
                 {t('detail.clientSection')}
               </Typography>
               {field(t('fields.client'), data.client)}
@@ -104,7 +105,7 @@ export function DetailAppointment() {
               {field(t('fields.phone'), data.client_phone)}
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="subtitle1" color="secondary" sx={{ fontWeight: 'bold', mb: 1 }}>
+              <Typography variant="overline" sx={{ color: 'secondary.dark', display: 'block', mb: 0.5 }}>
                 {t('detail.appointmentSection')}
               </Typography>
               {field(t('fields.date'), data.appointment_date)}
@@ -173,8 +174,8 @@ export function DetailAppointment() {
 
           {/* el encargado cambia el estado y el cliente solo cancela */}
           {autorize({ requiredRoles: ['Encargado'] }) && (
-            <Box className="no-print">
-              <Divider sx={{ my: 2 }} />
+            //panel lavanda con las acciones del encargado
+            <Box className="no-print" sx={{ mt: 3, p: 2.5, borderRadius: 2, bgcolor: 'rgba(171, 176, 244, 0.12)', border: '1px solid', borderColor: 'secondary.light' }}>
               {/* al guardar se pinta la reserva con el estado nuevo */}
               <ChangeStatus appointment={data} onChanged={setData} />
               {/* la key reinicia el formulario con la fecha nueva */}
@@ -188,8 +189,7 @@ export function DetailAppointment() {
             </Box>
           )}
           {autorize({ requiredRoles: ['Cliente'] }) && (
-            <Box className="no-print">
-              <Divider sx={{ my: 2 }} />
+            <Box className="no-print" sx={{ mt: 3, p: 2.5, borderRadius: 2, bgcolor: 'rgba(171, 176, 244, 0.12)', border: '1px solid', borderColor: 'secondary.light' }}>
               <CancelAppointment appointment={data} onChanged={setData} />
             </Box>
           )}
@@ -203,7 +203,7 @@ export function DetailAppointment() {
               data.answers.map((item) => (
                 <ListItem key={item.id} alignItems="flex-start" disableGutters>
                   <ListItemIcon sx={{ minWidth: 36, mt: 0.5 }}>
-                    <QuestionAnswerIcon color="secondary" />
+                    <QuestionAnswerIcon sx={{ color: 'secondary.dark' }} />
                   </ListItemIcon>
                   <ListItemText
                     primary={t(`questions.${item.question_id}`, { defaultValue: item.question })}
@@ -215,7 +215,7 @@ export function DetailAppointment() {
         </Paper>
       )}
       <Box className="no-print" sx={{ mt: 4, display: 'flex', justifyContent: 'center', gap: 2 }}>
-        <Button variant="outlined" color="secondary" startIcon={<PrintIcon />} onClick={() => window.print()}>
+        <Button variant="outlined" color="primary" startIcon={<PrintIcon />} onClick={() => window.print()}>
           {t('detail.print')}
         </Button>
         <Button

@@ -132,7 +132,7 @@ export function IncomeReport() {
         <Paper variant="outlined" sx={{ p: 2 }}>
           <ReportHeader title={t('income.title')} from={report.from} to={report.to} filters={filtersText} />
           <Box className="no-print" sx={{ mb: 2 }}>
-            <Button variant="outlined" color="secondary" startIcon={<PrintIcon />} onClick={() => window.print()}>
+            <Button variant="outlined" color="primary" startIcon={<PrintIcon />} onClick={() => window.print()}>
               {t('print')}
             </Button>
           </Box>

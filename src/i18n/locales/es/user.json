@@ -79,5 +79,14 @@
     "createError": "No se pudo crear la cuenta",
     "sessionExpired": "Su sesión venció, inicie sesión de nuevo",
     "forbidden": "Su rol no tiene permiso para esta acción"
+  },
+  "auth": {
+    "tagline": "Asesoría legal y notarial con atención personalizada.",
+    "loginSubtitle": "Ingrese con su correo y contraseña",
+    "points": {
+      "book": "Reserve su cita en la sucursal y la hora que prefiera",
+      "track": "Consulte el estado de sus reservas en cualquier momento",
+      "invoices": "Reciba sus facturas en PDF por correo"
+    }
   }
 }

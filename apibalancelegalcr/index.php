@@ -1,6 +1,8 @@
 <?php
 // Composer autoloader
 require_once 'vendor/autoload.php';
+//hora de Costa Rica aunque el servidor del hosting esté en otra zona
+date_default_timezone_set('America/Costa_Rica');
 /*Encabezada de las solicitudes*/
 /*CORS*/
 header("Access-Control-Allow-Origin: * ");

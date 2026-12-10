@@ -17,7 +17,10 @@ class Logger implements LoggerInterface
         // Build the message with the current date, log level, 
         // and the string from the arguments
         
-        $user=preg_replace('/\r\n|\r|\n/', '',shell_exec("echo %username%"));
+        //en el hosting shell_exec está deshabilitado y daría error fatal
+        $user = function_exists('shell_exec')
+            ? preg_replace('/\r\n|\r|\n/', '', (string) shell_exec("echo %username%"))
+            : get_current_user();
         $message = sprintf(
             '[%s] [%s] %s: %s%s ',
             $dateFormatted,$user,

@@ -54,7 +54,7 @@ function SectionTitle({ title, text, link, linkText }) {
   return (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 1, mt: 5 }}>
       <Box>
-        <Typography variant="h4" component="h2" color="secondary" sx={{ fontWeight: 'bold' }}>
+        <Typography variant="h4" component="h2" color="primary" sx={{ fontWeight: 'bold' }}>
           {title}
         </Typography>
         <Typography color="text.secondary">{text}</Typography>
@@ -112,21 +112,24 @@ export function Home() {
             backgroundImage: `url(${fotoLocal})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center 40%',
-            filter: 'blur(2px)',
+            filter: 'blur(3px)',
             transform: 'scale(1.04)', //para que no salgan bordes claros por el desenfoque
           }}
         />
-        {/* capa de sombra para que se lea el texto */}
+        {/* capa azul del local para que se lea el texto */}
         <Box
           sx={{
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.30) 100%)',
+              'linear-gradient(180deg, rgba(15, 42, 80, 0.72) 0%, rgba(15, 42, 80, 0.48) 55%, rgba(15, 42, 80, 0.78) 100%)',
           }}
         />
         <Container sx={{ py: 6, position: 'relative', textAlign: 'center' }} maxWidth="md">
           <Box component="img" src={logoBlanco} alt={t('common:logoAlt')} sx={{ width: 120, height: 120, filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6))' }} />
+          <Typography variant="overline" sx={{ display: 'block', color: 'secondary.main', fontSize: '0.8rem', letterSpacing: '0.25em', mt: 1 }}>
+            {t('overline')}
+          </Typography>
           <Typography component="h1" variant="h3" gutterBottom sx={{ fontWeight: 'bold', color: 'common.white', textShadow: '0 2px 4px rgba(0, 0, 0, 0.9), 0 4px 16px rgba(0, 0, 0, 0.8)' }}>
             Balance Legal CR
           </Typography>
@@ -152,7 +155,7 @@ export function Home() {
 
       {/* quiénes somos */}
       <Box sx={{ mt: 5, textAlign: 'center', maxWidth: 900, mx: 'auto' }}>
-        <Typography variant="h4" component="h2" color="secondary" sx={{ fontWeight: 'bold' }} gutterBottom>
+        <Typography variant="h4" component="h2" color="primary" sx={{ fontWeight: 'bold' }} gutterBottom>
           {t('about.title')}
         </Typography>
         <Typography color="text.secondary">{t('about.text')}</Typography>

@@ -1,5 +1,3 @@
-import Container from '@mui/material/Container';
-import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
 import FormControl from '@mui/material/FormControl';
 import Typography from '@mui/material/Typography';
@@ -11,6 +9,7 @@ import * as yup from 'yup';
 import { useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { AuthLayout } from './AuthLayout';
 import UserService from '../../services/UserService';
 import { userFields, emptyUser } from './Form/userFields';
 
@@ -50,7 +49,7 @@ export function Signup() {
 
   //campo de texto del formulario
   const input = (name, label, props = {}) => (
-    <FormControl variant="standard" fullWidth>
+    <FormControl variant="outlined" fullWidth>
       <Controller
         name={name}
         control={control}
@@ -69,12 +68,9 @@ export function Signup() {
   );
 
   return (
-    <Container component="main" maxWidth="sm" sx={{ mt: 4 }}>
-      <Paper elevation={3} sx={{ p: 4 }}>
+    <AuthLayout maxWidth="lg">
         <form onSubmit={handleSubmit(onSubmit, onError)} noValidate>
-          <Typography variant="h5" color="secondary" sx={{ fontWeight: 'bold' }}>
-            {t('signup.title')}
-          </Typography>
+          <Typography variant="h5">{t('signup.title')}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             {t('signup.subtitle')}
           </Typography>
@@ -95,14 +91,13 @@ export function Signup() {
               {input('confirm', t('fields.confirm'), { type: 'password', autoComplete: 'new-password' })}
             </Grid>
           </Grid>
-          <Button type="submit" variant="contained" color="secondary" fullWidth sx={{ mt: 1 }}>
+          <Button type="submit" variant="contained" color="primary" size="large" fullWidth sx={{ mt: 1 }}>
             {t('signup.submit')}
           </Button>
           <Typography variant="body2" sx={{ mt: 2, textAlign: 'center' }}>
             {t('signup.hasAccount')} <Link to="/user/login">{t('signup.loginLink')}</Link>
           </Typography>
         </form>
-      </Paper>
-    </Container>
+    </AuthLayout>
   );
 }

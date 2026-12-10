@@ -14,7 +14,7 @@ export function Reports() {
   return (
     <Box sx={{ py: 2 }}>
       <Box className="no-print">
-        <Typography variant="h5" component="h1" color="secondary" sx={{ fontWeight: 'bold', mb: 1 }}>
+        <Typography variant="h5" component="h1" color="primary" sx={{ fontWeight: 'bold', mb: 1 }}>
           {t('title')}
         </Typography>
         <Tabs value={tab} onChange={(e, value) => setTab(value)} sx={{ mb: 3 }}>

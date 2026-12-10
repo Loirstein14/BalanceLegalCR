@@ -36,7 +36,7 @@ export function AppointmentSummary({ service, taxRate, date, time }) {
 
   return (
     <Paper variant="outlined" sx={{ p: 2, m: 1, borderColor: 'secondary.main' }}>
-      <Typography variant="h6" color="secondary" gutterBottom>
+      <Typography variant="h6" color="primary" gutterBottom>
         {t('summary.title')}
       </Typography>
       {row(t('fields.service'), service.name)}

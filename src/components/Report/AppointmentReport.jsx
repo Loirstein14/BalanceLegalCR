@@ -6,7 +6,6 @@ import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -20,6 +19,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { StatusChip } from '../Common/StatusChip';
 import { format, startOfMonth } from 'date-fns';
 import ReportService from '../../services/ReportService';
 import { UserContext } from '../../context/UserContext';
@@ -155,7 +155,7 @@ export function AppointmentReport() {
                 ))}
               </TextField>
             )}
-            <Button variant="outlined" color="secondary" startIcon={<PrintIcon />} onClick={() => window.print()}>
+            <Button variant="outlined" color="primary" startIcon={<PrintIcon />} onClick={() => window.print()}>
               {t('print')}
             </Button>
           </Box>
@@ -166,7 +166,7 @@ export function AppointmentReport() {
               {t('appointments.total', { count: rows.length })}
             </Typography>
             {counts.map((item) => (
-              <Chip key={item.id} size="small" label={`${statusName(item.id)}: ${item.total}`} sx={{ backgroundColor: item.color, color: 'common.white', fontWeight: 'bold' }} />
+              <StatusChip key={item.id} label={`${statusName(item.id)}: ${item.total}`} color={item.color} />
             ))}
           </Box>
 
@@ -202,7 +202,7 @@ export function AppointmentReport() {
                     <TableCell>{row.service}</TableCell>
                     <TableCell>{row.provider}</TableCell>
                     <TableCell>
-                      <Chip size="small" label={statusName(row.status_id)} sx={{ backgroundColor: row.status_color, color: 'common.white', fontWeight: 'bold' }} />
+                      <StatusChip label={statusName(row.status_id)} color={row.status_color} />
                     </TableCell>
                   </TableRow>
                 ))}

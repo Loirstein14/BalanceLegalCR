@@ -23,7 +23,7 @@ export function ReportHeader({ title, from, to, filters }) {
     <Box sx={{ mb: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
         <Box>
-          <Typography variant="h6" color="secondary" sx={{ fontWeight: 'bold' }}>
+          <Typography variant="h6" color="primary" sx={{ fontWeight: 'bold' }}>
             Balance Legal CR
           </Typography>
           <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>

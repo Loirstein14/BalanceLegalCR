@@ -8,7 +8,9 @@ class block
         try {
             $response = new Response();
             $blockM = new BlockModel();
-            $result = $blockM->all();
+            //el encargado solo ve su sucursal
+            $idBranch = AuthMiddleware::managerBranch();
+            $result = $idBranch === null ? $blockM->all() : $blockM->getByBranch($idBranch);
             $response->toJSON($result);
         } catch (Exception $e) {
             handleException($e);
@@ -21,7 +23,10 @@ class block
             $response = new Response();
             $blockM = new BlockModel();
             $result = $blockM->get($id);
-            $response->toJSON($result);
+            if (!empty($result) && !AuthMiddleware::canAccess($result->branch_id, null)) {
+                $result = null;
+            }
+            $response->toJSON($result, Lang::get('branch.notYours'));
         } catch (Exception $e) {
             handleException($e);
         }
@@ -32,6 +37,10 @@ class block
         try {
             $response = new Response();
             $blockM = new BlockModel();
+            //el encargado solo ve su sucursal
+            if (AuthMiddleware::managerBranch() !== null) {
+                $idBranch = AuthMiddleware::managerBranch();
+            }
             $result = $blockM->getByBranch($idBranch);
             $response->toJSON($result, Lang::get('block.empty'));
         } catch (Exception $e) {
@@ -45,6 +54,10 @@ class block
             $request = new Request();
             $response = new Response();
             $inputJSON = $request->getJSON();
+            //el encargado solo crea en su sucursal
+            if (AuthMiddleware::managerBranch() !== null) {
+                $inputJSON->branch_id = AuthMiddleware::managerBranch();
+            }
             $scheduleM = new ScheduleModel();
             //revisar el rango igual que en horarios
             $mensaje = $scheduleM->checkRange($inputJSON);
@@ -73,13 +86,17 @@ class block
                     . (count($errores) > 3 ? Lang::get('range.more', ['count' => count($errores) - 3]) : ""));
                 return;
             }
-            //por ahora lo crea el admin hasta que haya login
-            $inputJSON->created_by = 1;
+            //lo crea el usuario del token
+            $inputJSON->created_by = AuthMiddleware::user()->id;
             $blockM = new BlockModel();
+            $appointmentM = new AppointmentModel();
             $result = [];
             foreach ($dates as $date) {
                 $inputJSON->block_date = $date;
-                $result[] = $blockM->create($inputJSON);
+                $block = $blockM->create($inputJSON);
+                //las citas que caen en el bloqueo se cancelan
+                $block->cancelled_appointments = $appointmentM->cancelByBlock($inputJSON->branch_id, $date, $inputJSON->start_time, $inputJSON->end_time, Lang::get('block.cancelReason'));
+                $result[] = $block;
             }
             $response->toJSON($result);
         } catch (Exception $e) {
@@ -93,6 +110,16 @@ class block
             $request = new Request();
             $response = new Response();
             $inputJSON = $request->getJSON();
+            //el encargado solo cambia lo de su sucursal
+            if (AuthMiddleware::managerBranch() !== null) {
+                $actualM = new BlockModel();
+                $actual = empty($inputJSON->id) ? null : $actualM->get($inputJSON->id);
+                if (empty($actual) || $actual->branch_id != AuthMiddleware::managerBranch()) {
+                    $response->toJSON(null, Lang::get('branch.notYours'));
+                    return;
+                }
+                $inputJSON->branch_id = AuthMiddleware::managerBranch();
+            }
             //se valida sin chocar consigo mismo
             $mensaje = $this->validar($inputJSON, $inputJSON->id);
             if ($mensaje) {
@@ -101,6 +128,9 @@ class block
             }
             $blockM = new BlockModel();
             $result = $blockM->update($inputJSON);
+            //las citas que caen en el nuevo rango se cancelan
+            $appointmentM = new AppointmentModel();
+            $result->cancelled_appointments = $appointmentM->cancelByBlock($inputJSON->branch_id, $inputJSON->block_date, $inputJSON->start_time, $inputJSON->end_time, Lang::get('block.cancelReason'));
             $response->toJSON($result);
         } catch (Exception $e) {
             handleException($e);

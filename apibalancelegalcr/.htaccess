@@ -1,6 +1,12 @@
 # Esto te permite hacer uso del módulo mod_rewrite 
 # para poder reescribir o redireccionar URLs.
 RewriteEngine On 
+# En el hosting Apache no le pasa el encabezado Authorization a PHP
+# y sin eso no llega el token JWT, con esta regla se copia a HTTP_AUTHORIZATION
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+# Las carpetas privadas no se pueden abrir desde el navegador
+RewriteRule ^(Log|database|tasks|vendor)(/|$) - [F,L]
 # Si las siguientes condiciones son verdaderas, entonces 
 # se redirecciona a la URL:
 # si el nombre de fichero solicitado no es un archivo que 
@@ -11,4 +17,4 @@ RewriteCond %{REQUEST_FILENAME} !-f
 # un parámetro de URL. Esto además añade cualquier texto
 # de la URL original como parámetros adicionales [QSA]
 #QSA : añade la cadena de la consulta a la URL que sustituye.
-RewriteRule ^ index.php [QSA,L]
+RewriteRule ^ index.php [QSA,L]

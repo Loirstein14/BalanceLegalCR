@@ -10,7 +10,6 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import FormControl from '@mui/material/FormControl';
@@ -25,6 +24,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Link } from 'react-router-dom';
 import AppointmentService from '../../services/AppointmentService';
 import { useTranslation } from 'react-i18next';
+import { StatusChip } from '../Common/StatusChip';
 import { UserContext } from '../../context/UserContext';
 
 //historial de reservas con filtros
@@ -118,7 +118,7 @@ export function ListAppointments() {
         <Box sx={{ width: '100%' }}>
           <Paper sx={{ width: '100%', mb: 2 }}>
             <Toolbar sx={{ pl: { sm: 2 }, pr: { xs: 1, sm: 2 }, gap: 2, py: 1, flexWrap: 'wrap' }}>
-              <Typography sx={{ flex: '1 1 auto' }} variant="h6" component="div">
+              <Typography sx={{ flex: '1 1 100%' }} variant="h6" component="div">
                 {isAdmin ? t('list.titleAll') : isClient ? t('list.titleMine') : t('list.title', { branch: userData.branch })}
               </Typography>
               {isAdmin && (
@@ -241,10 +241,9 @@ export function ListAppointments() {
                       <TableCell>{row.service}</TableCell>
                       <TableCell>
                         {/* el color del estado viene de la BD */}
-                        <Chip
+                        <StatusChip
                           label={t(`common:appointmentStatus.${row.status_id}`, { defaultValue: row.status })}
-                          size="small"
-                          sx={{ backgroundColor: row.status_color, color: 'common.white', fontWeight: 'bold' }}
+                          color={row.status_color}
                         />
                       </TableCell>
                       <TableCell align="center">
